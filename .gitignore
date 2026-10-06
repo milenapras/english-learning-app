@@ -22,3 +22,9 @@ dist/
 dist/
 backend/src/generated/
 *.tsbuildinfo
+
+# AI tool configuration
+backend/.agents/
+backend/.claude/
+backend/.cursor/
+backend/.devin/
