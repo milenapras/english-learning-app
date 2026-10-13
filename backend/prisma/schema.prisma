@@ -1,3 +1,4 @@
+
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -7,8 +8,239 @@ datasource db {
   provider = "postgresql"
 }
 
+enum WordSource {
+  CATALOG
+  USER
+}
+
+enum PartOfSpeech {
+  NOUN
+  VERB
+  ADJECTIVE
+  ADVERB
+  PRONOUN
+  PREPOSITION
+  CONJUNCTION
+  DETERMINER
+  INTERJECTION
+  PHRASE
+  OTHER
+}
+
+enum EnglishLevel {
+  A1
+  A2
+  B1
+  B2
+  C1
+  C2
+}
+
+enum StudySessionStatus {
+  IN_PROGRESS
+  COMPLETED
+}
+
 model User {
-  id    Int    @id @default(autoincrement())
-  email String  @unique
-  name  String?
+  id             Int           @id @default(autoincrement())
+  email          String        @unique
+  passwordHash   String
+  displayName    String?       @map("name")
+  nativeLanguage String        @default("ru")
+  englishLevel   EnglishLevel?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  refreshTokens  RefreshToken[]
+  createdWords   Word[]                @relation("UserCreatedWords")
+  studyWords     UserStudyWord[]
+  sessions       StudySession[]
+  answerAttempts AnswerAttempt[]
+  wordProgress   UserWordProgress[]
+  collections    WordCollection[]
+}
+
+model RefreshToken {
+  id        Int       @id @default(autoincrement())
+  userId    Int
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+}
+
+model Word {
+  id            Int           @id @default(autoincrement())
+  english       String
+  partOfSpeech  PartOfSpeech
+  cefrLevel     EnglishLevel?
+  pronunciation String?
+  audioUrl      String?
+  definition    String?
+  source        WordSource    @default(CATALOG)
+  ownerId       Int?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  owner           User?                 @relation("UserCreatedWords", fields: [ownerId], references: [id], onDelete: Restrict)
+  translations    WordTranslation[]
+  studyUsers      UserStudyWord[]
+  sessionQuestions StudySessionQuestion[]
+  sessionOptions  StudySessionOption[]  @relation("OptionWord")
+  userProgress    UserWordProgress[]
+  collectionLinks CollectionWord[]
+
+  @@index([english])
+  @@index([cefrLevel])
+  @@index([source, ownerId])
+}
+
+model WordTranslation {
+  id            Int      @id @default(autoincrement())
+  wordId        Int
+  translationRu String
+  isPreferred   Boolean  @default(false)
+  createdAt     DateTime @default(now())
+
+  word          Word                 @relation(fields: [wordId], references: [id], onDelete: Cascade)
+  sessionOptions StudySessionOption[]
+
+  @@unique([wordId, translationRu])
+  @@index([wordId])
+}
+
+model UserStudyWord {
+  id        Int       @id @default(autoincrement())
+  userId    Int
+  wordId    Int
+  addedAt   DateTime  @default(now())
+  removedAt DateTime?
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  word      Word      @relation(fields: [wordId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, wordId])
+  @@index([userId, removedAt])
+  @@index([wordId])
+}
+
+model StudySession {
+  id          BigInt             @id @default(autoincrement())
+  userId      Int
+  status      StudySessionStatus @default(IN_PROGRESS)
+  questionCount Int              @default(10)
+  newWordCount  Int              @default(0)
+  startedAt   DateTime           @default(now())
+  completedAt DateTime?
+  createdAt   DateTime           @default(now())
+
+  user        User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  questions   StudySessionQuestion[]
+
+  @@index([userId, status, startedAt])
+}
+
+model StudySessionQuestion {
+  id        BigInt   @id @default(autoincrement())
+  sessionId BigInt
+  wordId    Int
+  sortOrder Int
+
+  session   StudySession       @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  word      Word               @relation(fields: [wordId], references: [id], onDelete: Restrict)
+  options   StudySessionOption[]
+  attempts  AnswerAttempt[]
+
+  @@unique([sessionId, sortOrder])
+  @@unique([sessionId, wordId])
+  @@index([wordId])
+}
+
+model StudySessionOption {
+  id                     BigInt  @id @default(autoincrement())
+  questionId             BigInt
+  wordId                 Int
+  translationId          Int?
+  translationTextSnapshot String
+  sortOrder              Int
+
+  question               StudySessionQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  word                   Word                 @relation("OptionWord", fields: [wordId], references: [id], onDelete: Restrict)
+  translation            WordTranslation?     @relation(fields: [translationId], references: [id], onDelete: SetNull)
+  selectedIn             AnswerAttempt[]
+
+  @@unique([questionId, sortOrder])
+  @@index([questionId])
+}
+
+model AnswerAttempt {
+  id               BigInt   @id @default(autoincrement())
+  userId           Int
+  questionId       BigInt
+  selectedOptionId BigInt?
+  isCorrect        Boolean
+  responseTimeMs   Int?
+  answeredAt       DateTime @default(now())
+
+  user             User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question         StudySessionQuestion  @relation(fields: [questionId], references: [id], onDelete: Restrict)
+  selectedOption   StudySessionOption?   @relation(fields: [selectedOptionId], references: [id], onDelete: SetNull)
+
+  @@index([userId, answeredAt])
+  @@index([questionId, answeredAt])
+}
+
+model UserWordProgress {
+  id                 BigInt    @id @default(autoincrement())
+  userId             Int
+  wordId             Int
+  correctCount       Int       @default(0)
+  incorrectCount     Int       @default(0)
+  consecutiveCorrect Int       @default(0)
+  repetitions        Int       @default(0)
+  intervalDays       Int       @default(0)
+  easeFactor         Float     @default(2.5)
+  lastReviewedAt     DateTime?
+  nextReviewAt       DateTime?
+  learnedAt          DateTime?
+  updatedAt          DateTime  @updatedAt
+
+  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  word               Word      @relation(fields: [wordId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, wordId])
+  @@index([userId, nextReviewAt])
+  @@index([userId, learnedAt])
+}
+
+model WordCollection {
+  id          Int      @id @default(autoincrement())
+  ownerId     Int
+  name        String
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  owner       User             @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  words       CollectionWord[]
+
+  @@index([ownerId, createdAt])
+}
+
+model CollectionWord {
+  collectionId Int
+  wordId       Int
+  addedAt      DateTime @default(now())
+  sortOrder    Int      @default(0)
+
+  collection   WordCollection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  word         Word           @relation(fields: [wordId], references: [id], onDelete: Restrict)
+
+  @@id([collectionId, wordId])
+  @@index([wordId])
+  @@unique([collectionId, sortOrder])
 }
