@@ -1,13 +1,14 @@
 
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, Query } from '@nestjs/common';
 import { WordsService } from './words.service';
+import { FindWordsQueryDto } from './dto/find-words-query.dto';
 
 @Controller('words')
 export class WordsController {
   constructor(private readonly wordsService: WordsService) {}
 
   @Get()
-  findAll() {
-    return this.wordsService.findAll();
+  findAll(@Query() query: FindWordsQueryDto) {
+    return this.wordsService.findAll(query);
   }
 }
