@@ -190,6 +190,7 @@ model AnswerAttempt {
   question         StudySessionQuestion  @relation(fields: [questionId], references: [id], onDelete: Restrict)
   selectedOption   StudySessionOption?   @relation(fields: [selectedOptionId], references: [id], onDelete: SetNull)
 
+  @@unique([userId, questionId])
   @@index([userId, answeredAt])
   @@index([questionId, answeredAt])
 }
