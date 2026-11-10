@@ -1,12 +1,12 @@
 import { Controller, Get } from '@nestjs/common';
-import { PrismaService } from './prisma/prisma.service';
 
 @Controller()
 export class AppController {
-  constructor(private readonly prisma: PrismaService) {}
-
   @Get()
-  async getUsers() {
-    return this.prisma.user.findMany();
+  getHealth() {
+    return {
+      status: 'ok',
+      message: 'English Learning API is running',
+    };
   }
 }

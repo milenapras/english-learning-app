@@ -5,6 +5,7 @@ import {
   ConflictException,
 } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
+import { Prisma } from "../generated/prisma/client";
 import { CreateStudySessionDto } from "./dto/create-study-session.dto";
 import { SubmitAnswerDto } from "./dto/submit-answer.dto";
 import { calculateSpacedRepetition } from "./spaced-repetition";
@@ -458,15 +459,28 @@ export class StudySessionsService {
       });
 
       // 7. Сохраняем ответ и обновляем прогресс атомарно.
-      await tx.answerAttempt.create({
-        data: {
-          userId,
-          questionId: question.id,
-          selectedOptionId: selectedOption.id,
-          isCorrect,
-          responseTimeMs: dto.responseTimeMs,
-        },
-      });
+      try {
+        await tx.answerAttempt.create({
+          data: {
+            userId,
+            questionId: question.id,
+            selectedOptionId: selectedOption.id,
+            isCorrect,
+            responseTimeMs: dto.responseTimeMs,
+          },
+        });
+      } catch (error) {
+        if (
+          error instanceof Prisma.PrismaClientKnownRequestError &&
+          error.code === "P2002"
+        ) {
+          throw new ConflictException(
+            "You have already answered this question",
+          );
+        }
+      
+        throw error;
+      }
 
       const progress = await tx.userWordProgress.upsert({
         where: {
@@ -570,15 +584,23 @@ export class StudySessionsService {
 
       const completedAt = new Date();
 
-      await tx.studySession.update({
+      const updateResult = await tx.studySession.updateMany({
         where: {
           id: session.id,
+          userId,
+          status: "IN_PROGRESS",
         },
         data: {
           status: "COMPLETED",
           completedAt,
         },
       });
+      
+      if (updateResult.count !== 1) {
+        throw new ConflictException(
+          "Study session has already been completed",
+        );
+      }
 
       return {
         sessionId: session.id.toString(),

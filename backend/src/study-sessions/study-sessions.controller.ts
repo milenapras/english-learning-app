@@ -4,7 +4,6 @@ import {
   Get,
   Body,
   Param,
-  ParseIntPipe,
   UseGuards,
   Req,
   BadRequestException,
@@ -42,9 +41,18 @@ export class StudySessionsController {
   @Get(":id")
   findOne(
     @Req() req: AuthenticatedRequest,
-    @Param("id", ParseIntPipe) id: number,
+    @Param("id") id: string,
   ) {
-    return this.studySessionsService.findOne(req.user.userId, BigInt(id));
+    if (!/^[1-9]\d*$/.test(id)) {
+      throw new BadRequestException(
+        "Session ID must be a positive integer",
+      );
+    }
+
+    return this.studySessionsService.findOne(
+      req.user.userId,
+      BigInt(id),
+    );
   }
 
   @Post(":id/answers")
