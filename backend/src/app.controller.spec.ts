@@ -1,22 +1,20 @@
-import { Test, TestingModule } from '@nestjs/testing';
+
 import { AppController } from './app.controller';
-import { AppService } from './app.service';
 
 describe('AppController', () => {
   let appController: AppController;
 
-  beforeEach(async () => {
-    const app: TestingModule = await Test.createTestingModule({
-      controllers: [AppController],
-      providers: [AppService],
-    }).compile();
-
-    appController = app.get<AppController>(AppController);
+  beforeEach(() => {
+    appController = new AppController();
   });
 
-  describe('root', () => {
-    it('should return "Hello World!"', () => {
-      expect(appController.getHello()).toBe('Hello World!');
+  describe('health', () => {
+    it('should return API health status', () => {
+      expect(appController.getHealth()).toEqual({
+        status: 'ok',
+        message: 'English Learning API is running',
+      });
     });
   });
 });
+
