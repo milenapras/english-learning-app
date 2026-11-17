@@ -1,3 +1,4 @@
+
 import {
   Injectable,
   BadRequestException,
@@ -12,7 +13,7 @@ import { calculateSpacedRepetition } from "./spaced-repetition";
 
 type TranslationCandidate = {
   id: number;
-  wordId: number;
+  meaningId: number;
   translationRu: string;
 };
 
@@ -34,35 +35,55 @@ export class StudySessionsService {
   async create(userId: number, dto: CreateStudySessionDto) {
     const now = new Date();
 
-    // 1. Получаем активные слова пользователя.
-    const selectedWords = await this.prisma.userStudyWord.findMany({
+    // 1. Получаем активные значения из личного списка.
+    const selectedMeanings = await this.prisma.userStudyWord.findMany({
       where: {
         userId,
         removedAt: null,
-        word: {
-          source: "CATALOG",
-          translations: { some: {} },
+        meaning: {
+          ownerId: null,
+          deletedAt: null,
+          word: {
+            source: "CATALOG",
+          },
+          translations: {
+            some: {},
+          },
         },
       },
-      select: { wordId: true },
+      select: {
+        meaningId: true,
+      },
     });
 
-    if (selectedWords.length === 0) {
+    if (selectedMeanings.length === 0) {
       throw new BadRequestException(
         "Add words with translations to your study list before starting a lesson",
       );
     }
 
-    const selectedWordIds = selectedWords.map((item) => item.wordId);
+    const selectedMeaningIds = selectedMeanings.map(
+      (item) => item.meaningId,
+    );
 
-    // 2. Получаем слова вместе с переводами и прогрессом.
-    const words = await this.prisma.word.findMany({
+    // 2. Получаем значения с переводами и прогрессом.
+    const meanings = await this.prisma.wordMeaning.findMany({
       where: {
-        id: { in: selectedWordIds },
-        source: "CATALOG",
-        translations: { some: {} },
+        id: { in: selectedMeaningIds },
+        ownerId: null,
+        word: {
+          source: "CATALOG",
+        },
+        translations: {
+          some: {},
+        },
       },
       include: {
+        word: {
+          select: {
+            english: true,
+          },
+        },
         translations: {
           orderBy: { isPreferred: "desc" },
         },
@@ -79,44 +100,52 @@ export class StudySessionsService {
     const questionCount = Math.min(
       Math.max(dto.questionCount ?? 10, 1),
       20,
-      words.length,
+      meanings.length,
     );
 
-    // 4. Разделяем слова на ожидающие повторения и остальные.
-    const dueWords = words.filter((word) =>
-      word.userProgress.some(
+    // 4. Разделяем значения на ожидающие повторения и остальные.
+    const dueMeanings = meanings.filter((meaning) =>
+      meaning.userProgress.some(
         (progress) =>
-          progress.nextReviewAt !== null && progress.nextReviewAt <= now,
+          progress.nextReviewAt !== null &&
+          progress.nextReviewAt <= now,
       ),
     );
 
-    const otherWords = words.filter(
-      (word) => !dueWords.some((dueWord) => dueWord.id === word.id),
+    const otherMeanings = meanings.filter(
+      (meaning) =>
+        !dueMeanings.some((dueMeaning) => dueMeaning.id === meaning.id),
     );
 
-    // 5. Сначала выбираем слова для повторения.
-    // Если их недостаточно, добавляем остальные случайные слова.
-    const questions = [...shuffle(dueWords), ...shuffle(otherWords)].slice(
-      0,
-      questionCount,
-    );
+    // 5. Сначала выбираем значения для повторения.
+    const questions = [
+      ...shuffle(dueMeanings),
+      ...shuffle(otherMeanings),
+    ].slice(0, questionCount);
 
-    // 6. Считаем действительно новые слова.
+    // 6. Считаем действительно новые значения.
     const newWordCount = questions.filter(
-      (word) => word.userProgress.length === 0,
+      (meaning) => meaning.userProgress.length === 0,
     ).length;
 
-    // 7. Получаем варианты переводов для неправильных ответов.
-    const allTranslations = await this.prisma.wordTranslation.findMany({
-      where: {
-        word: { source: "CATALOG" },
-      },
-      select: {
-        id: true,
-        wordId: true,
-        translationRu: true,
-      },
-    });
+    // 7. Получаем переводы для неправильных вариантов.
+    // Используем только публичные значения каталога.
+    const allTranslations =
+      await this.prisma.wordTranslation.findMany({
+        where: {
+          meaning: {
+            ownerId: null,
+            word: {
+              source: "CATALOG",
+            },
+          },
+        },
+        select: {
+          id: true,
+          meaningId: true,
+          translationRu: true,
+        },
+      });
 
     // 8. Создаём урок и вопросы в одной транзакции.
     const session = await this.prisma.$transaction(async (tx) => {
@@ -128,15 +157,17 @@ export class StudySessionsService {
         },
       });
 
-      for (const [index, word] of questions.entries()) {
-        const correctTranslation = word.translations[0];
+      for (const [index, meaning] of questions.entries()) {
+        const correctTranslation = meaning.translations[0];
 
-        const seenTexts = new Set<string>([correctTranslation.translationRu]);
+        const seenTexts = new Set<string>([
+          correctTranslation.translationRu,
+        ]);
 
         const distractors: TranslationCandidate[] = [];
 
         for (const candidate of shuffle(allTranslations)) {
-          if (candidate.wordId === word.id) continue;
+          if (candidate.meaningId === meaning.id) continue;
           if (seenTexts.has(candidate.translationRu)) continue;
 
           seenTexts.add(candidate.translationRu);
@@ -147,12 +178,12 @@ export class StudySessionsService {
 
         const options = shuffle([
           {
-            wordId: word.id,
+            meaningId: meaning.id,
             translationId: correctTranslation.id,
             translationTextSnapshot: correctTranslation.translationRu,
           },
           ...distractors.map((item) => ({
-            wordId: item.wordId,
+            meaningId: item.meaningId,
             translationId: item.id,
             translationTextSnapshot: item.translationRu,
           })),
@@ -160,12 +191,22 @@ export class StudySessionsService {
 
         await tx.studySessionQuestion.create({
           data: {
-            sessionId: createdSession.id,
-            wordId: word.id,
+            session: {
+              connect: { id: createdSession.id },
+            },
+            meaning: {
+              connect: { id: meaning.id },
+            },
             sortOrder: index + 1,
             options: {
               create: options.map((option, optionIndex) => ({
-                ...option,
+                meaning: {
+                  connect: { id: option.meaningId },
+                },
+                translation: {
+                  connect: { id: option.translationId },
+                },
+                translationTextSnapshot: option.translationTextSnapshot,
                 sortOrder: optionIndex + 1,
               })),
             },
@@ -313,13 +354,17 @@ export class StudySessionsService {
           orderBy: { sortOrder: "asc" },
           select: {
             id: true,
-            wordId: true,
+            meaningId: true,
             sortOrder: true,
-            word: {
+            meaning: {
               select: {
-                english: true,
                 partOfSpeech: true,
                 cefrLevel: true,
+                word: {
+                  select: {
+                    english: true,
+                  },
+                },
               },
             },
             options: {
@@ -343,8 +388,14 @@ export class StudySessionsService {
       ...session,
       id: session.id.toString(),
       questions: session.questions.map((question) => ({
-        ...question,
         id: question.id.toString(),
+        meaningId: question.meaningId,
+        sortOrder: question.sortOrder,
+        word: {
+          english: question.meaning.word.english,
+          partOfSpeech: question.meaning.partOfSpeech,
+          cefrLevel: question.meaning.cefrLevel,
+        },
         options: question.options.map((option) => ({
           ...option,
           id: option.id.toString(),
@@ -353,12 +404,16 @@ export class StudySessionsService {
     };
   }
 
-  async submitAnswer(userId: number, sessionId: bigint, dto: SubmitAnswerDto) {
+  async submitAnswer(
+    userId: number,
+    sessionId: bigint,
+    dto: SubmitAnswerDto,
+  ) {
     const questionId = BigInt(dto.questionId);
     const selectedOptionId = BigInt(dto.selectedOptionId);
 
     return this.prisma.$transaction(async (tx) => {
-      // 1. Проверяем, что урок принадлежит текущему пользователю.
+      // 1. Проверяем владельца и статус урока.
       const session = await tx.studySession.findFirst({
         where: {
           id: sessionId,
@@ -380,7 +435,7 @@ export class StudySessionsService {
         );
       }
 
-      // 2. Проверяем, что вопрос входит именно в этот урок.
+      // 2. Проверяем, что вопрос входит в этот урок.
       const question = await tx.studySessionQuestion.findFirst({
         where: {
           id: questionId,
@@ -390,7 +445,7 @@ export class StudySessionsService {
           options: {
             select: {
               id: true,
-              wordId: true,
+              meaningId: true,
               translationTextSnapshot: true,
             },
           },
@@ -398,10 +453,12 @@ export class StudySessionsService {
       });
 
       if (!question) {
-        throw new NotFoundException("Question not found in this study session");
+        throw new NotFoundException(
+          "Question not found in this study session",
+        );
       }
 
-      // 3. Запрещаем повторно отвечать на тот же вопрос.
+      // 3. Запрещаем повторный ответ.
       const existingAttempt = await tx.answerAttempt.findFirst({
         where: {
           userId,
@@ -413,10 +470,12 @@ export class StudySessionsService {
       });
 
       if (existingAttempt) {
-        throw new ConflictException("You have already answered this question");
+        throw new ConflictException(
+          "You have already answered this question",
+        );
       }
 
-      // 4. Убеждаемся, что вариант принадлежит этому вопросу.
+      // 4. Проверяем принадлежность выбранного варианта вопросу.
       const selectedOption = question.options.find(
         (option) => option.id === selectedOptionId,
       );
@@ -427,17 +486,18 @@ export class StudySessionsService {
         );
       }
 
-      // 5. Сервер самостоятельно определяет правильность ответа.
-      const isCorrect = selectedOption.wordId === question.wordId;
+      // 5. Сервер определяет правильность ответа по meaningId.
+      const isCorrect =
+        selectedOption.meaningId === question.meaningId;
 
       const now = new Date();
 
-      // 6. Получаем текущий прогресс слова.
+      // 6. Получаем текущий прогресс значения.
       const currentProgress = await tx.userWordProgress.findUnique({
         where: {
-          userId_wordId: {
+          userId_meaningId: {
             userId,
-            wordId: question.wordId,
+            meaningId: question.meaningId,
           },
         },
       });
@@ -453,12 +513,13 @@ export class StudySessionsService {
       } = calculateSpacedRepetition({
         isCorrect,
         currentRepetitions: currentProgress?.repetitions ?? 0,
-        currentConsecutiveCorrect: currentProgress?.consecutiveCorrect ?? 0,
+        currentConsecutiveCorrect:
+          currentProgress?.consecutiveCorrect ?? 0,
         currentLearnedAt: currentProgress?.learnedAt ?? null,
         now,
       });
 
-      // 7. Сохраняем ответ и обновляем прогресс атомарно.
+      // 7. Сохраняем ответ и обновляем прогресс.
       try {
         await tx.answerAttempt.create({
           data: {
@@ -478,20 +539,20 @@ export class StudySessionsService {
             "You have already answered this question",
           );
         }
-      
+
         throw error;
       }
 
       const progress = await tx.userWordProgress.upsert({
         where: {
-          userId_wordId: {
+          userId_meaningId: {
             userId,
-            wordId: question.wordId,
+            meaningId: question.meaningId,
           },
         },
         create: {
           userId,
-          wordId: question.wordId,
+          meaningId: question.meaningId,
           correctCount: isCorrect ? 1 : 0,
           incorrectCount: isCorrect ? 0 : 1,
           consecutiveCorrect,
@@ -514,9 +575,9 @@ export class StudySessionsService {
         },
       });
 
-      // 8. Находим правильный вариант для показа результата.
+      // 8. Находим правильный вариант ответа.
       const correctOption = question.options.find(
-        (option) => option.wordId === question.wordId,
+        (option) => option.meaningId === question.meaningId,
       );
 
       return {
@@ -524,12 +585,14 @@ export class StudySessionsService {
         isCorrect,
         selectedOption: {
           id: selectedOption.id.toString(),
-          translationTextSnapshot: selectedOption.translationTextSnapshot,
+          translationTextSnapshot:
+            selectedOption.translationTextSnapshot,
         },
         correctOption: correctOption
           ? {
               id: correctOption.id.toString(),
-              translationTextSnapshot: correctOption.translationTextSnapshot,
+              translationTextSnapshot:
+                correctOption.translationTextSnapshot,
             }
           : null,
         progress: {
@@ -543,6 +606,7 @@ export class StudySessionsService {
       };
     });
   }
+
   async complete(userId: number, sessionId: bigint) {
     return this.prisma.$transaction(async (tx) => {
       const session = await tx.studySession.findFirst({
@@ -561,7 +625,9 @@ export class StudySessionsService {
       }
 
       if (session.status !== "IN_PROGRESS") {
-        throw new ConflictException("Study session has already been completed");
+        throw new ConflictException(
+          "Study session has already been completed",
+        );
       }
 
       const attempts = await tx.answerAttempt.findMany({
@@ -595,32 +661,30 @@ export class StudySessionsService {
           completedAt,
         },
       });
-      
+
       if (updateResult.count !== 1) {
         throw new ConflictException(
           "Study session has already been completed",
         );
       }
 
+      const questionCount = await tx.studySessionQuestion.count({
+        where: {
+          sessionId: session.id,
+        },
+      });
+
       return {
         sessionId: session.id.toString(),
         status: "COMPLETED",
         completedAt,
-        questionCount: await tx.studySessionQuestion.count({
-          where: {
-            sessionId: session.id,
-          },
-        }),
+        questionCount,
         answeredCount: attempts.length,
         correctCount,
         incorrectCount,
         unansweredCount: Math.max(
           0,
-          (await tx.studySessionQuestion.count({
-            where: {
-              sessionId: session.id,
-            },
-          })) - attempts.length,
+          questionCount - attempts.length,
         ),
       };
     });

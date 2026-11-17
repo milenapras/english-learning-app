@@ -6,5 +6,5 @@ export class AddStudyWordDto {
   @Type(() => Number)
   @IsInt()
   @Min(1)
-  wordId: number;
+  meaningId: number;
 }

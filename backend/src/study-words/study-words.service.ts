@@ -1,4 +1,6 @@
+
 import { Injectable, NotFoundException } from "@nestjs/common";
+
 import { PrismaService } from "../prisma/prisma.service";
 
 @Injectable()
@@ -9,14 +11,18 @@ export class StudyWordsService {
     const where = {
       userId,
       removedAt: null,
+      meaning: {
+        deletedAt: null,
+      },
     };
 
     const [items, total] = await this.prisma.$transaction([
       this.prisma.userStudyWord.findMany({
         where,
         include: {
-          word: {
+          meaning: {
             include: {
+              word: true,
               translations: {
                 orderBy: { isPreferred: "desc" },
               },
@@ -30,35 +36,38 @@ export class StudyWordsService {
       this.prisma.userStudyWord.count({ where }),
     ]);
 
-    const wordIds = items.map((item) => item.wordId);
+    const meaningIds = items.map((item) => item.meaningId);
 
     const progressItems = await this.prisma.userWordProgress.findMany({
       where: {
         userId,
-        wordId: { in: wordIds },
+        meaningId: { in: meaningIds },
       },
     });
 
     const progressMap = new Map(
-      progressItems.map((item) => [item.wordId, item]),
+      progressItems.map((item) => [item.meaningId, item]),
     );
 
     return {
       data: items.map((item) => {
-        const progress = progressMap.get(item.wordId);
+        const progress = progressMap.get(item.meaningId);
 
         return {
           ...item,
           id: item.id.toString(),
-          word: {
-            ...item.word,
-            id: item.word.id.toString(),
+          meaning: {
+            ...item.meaning,
+            word: {
+              ...item.meaning.word,
+              id: item.meaning.word.id.toString(),
+            },
           },
           progress: progress
             ? {
                 id: progress.id.toString(),
                 userId: progress.userId,
-                wordId: progress.wordId,
+                meaningId: progress.meaningId,
                 correctCount: progress.correctCount,
                 incorrectCount: progress.incorrectCount,
                 consecutiveCorrect: progress.consecutiveCorrect,
@@ -89,7 +98,8 @@ export class StudyWordsService {
       where: {
         userId,
         removedAt: null,
-        word: {
+        meaning: {
+          deletedAt: null,
           userProgress: {
             some: {
               userId,
@@ -99,8 +109,9 @@ export class StudyWordsService {
         },
       },
       include: {
-        word: {
+        meaning: {
           include: {
+            word: true,
             translations: {
               orderBy: { isPreferred: "desc" },
             },
@@ -117,16 +128,22 @@ export class StudyWordsService {
     });
 
     const data = items.map((item) => {
-      const { userProgress, ...word } = item.word;
+      const { userProgress, ...meaning } = item.meaning;
       const progress = userProgress[0];
 
       return {
-        word,
+        meaning: {
+          ...meaning,
+          word: {
+            ...meaning.word,
+            id: meaning.word.id.toString(),
+          },
+        },
         progress: progress
           ? {
               id: progress.id.toString(),
               userId: progress.userId,
-              wordId: progress.wordId,
+              meaningId: progress.meaningId,
               correctCount: progress.correctCount,
               incorrectCount: progress.incorrectCount,
               consecutiveCorrect: progress.consecutiveCorrect,
@@ -148,22 +165,26 @@ export class StudyWordsService {
     };
   }
 
-  async add(userId: number, wordId: number) {
-    const word = await this.prisma.word.findFirst({
+  async add(userId: number, meaningId: number) {
+    const meaning = await this.prisma.wordMeaning.findFirst({
       where: {
-        id: wordId,
-        source: "CATALOG",
+        id: meaningId,
+        ownerId: null,
+        deletedAt: null,
+        word: {
+          source: "CATALOG",
+        },
       },
       select: { id: true },
     });
 
-    if (!word) {
-      throw new NotFoundException("Word not found in catalog");
+    if (!meaning) {
+      throw new NotFoundException("Meaning not found in catalog");
     }
 
     const existing = await this.prisma.userStudyWord.findUnique({
       where: {
-        userId_wordId: { userId, wordId },
+        userId_meaningId: { userId, meaningId },
       },
     });
 
@@ -179,19 +200,19 @@ export class StudyWordsService {
     }
 
     return this.prisma.userStudyWord.create({
-      data: { userId, wordId },
+      data: { userId, meaningId },
     });
   }
 
-  async remove(userId: number, wordId: number) {
+  async remove(userId: number, meaningId: number) {
     const existing = await this.prisma.userStudyWord.findUnique({
       where: {
-        userId_wordId: { userId, wordId },
+        userId_meaningId: { userId, meaningId },
       },
     });
 
     if (!existing || existing.removedAt !== null) {
-      throw new NotFoundException("Word is not in your study list");
+      throw new NotFoundException("Meaning is not in your study list");
     }
 
     return this.prisma.userStudyWord.update({
