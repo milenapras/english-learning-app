@@ -1,6 +1,7 @@
 
 import 'package:flutter/material.dart';
 import '../../../words/presentation/screens/words_screen.dart';
+import '../../../study-words/presentation/screens/my_words_screen.dart';
 
 class DashboardScreen extends StatelessWidget {
   final String? displayName;
@@ -141,6 +142,14 @@ class DashboardScreen extends StatelessWidget {
                 icon: Icons.bookmark_border,
                 title: 'Мои слова',
                 subtitle: 'Твой личный список слов',
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const MyWordsScreen(),
+                    ),
+                  );
+                },
               ),
 
               const SizedBox(height: 12),

@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 class ApiService {
-  static const String baseUrl = 'http://10.0.0.8:3000';
+  static const String baseUrl = 'http://172.20.10.2:3000';
 
   final http.Client _client = http.Client();
 
@@ -39,6 +39,23 @@ class ApiService {
           'Authorization': 'Bearer $accessToken',
       },
       body: jsonEncode(body),
+    );
+
+    return response;
+  }
+
+  // DELETE-запрос
+  Future<http.Response> delete(
+    String endpoint, {
+    String? accessToken,
+  }) async {
+    final response = await _client.delete(
+      Uri.parse('$baseUrl$endpoint'),
+      headers: {
+        'Accept': 'application/json',
+        if (accessToken != null)
+          'Authorization': 'Bearer $accessToken',
+      },
     );
 
     return response;
