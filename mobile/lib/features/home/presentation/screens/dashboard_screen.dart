@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../words/presentation/screens/words_screen.dart';
 import '../../../study-words/presentation/screens/my_words_screen.dart';
 import '../../../study-sessions/presentation/screens/study_sessions_screen.dart';
+import '../../../progress/presentation/screens/progress_screen.dart';
 
 class DashboardScreen extends StatelessWidget {
   final String? displayName;
@@ -172,9 +173,17 @@ class DashboardScreen extends StatelessWidget {
               const SizedBox(height: 12),
 
               _buildSection(
-                icon: Icons.bar_chart_outlined,
+                icon: Icons.bar_chart,
                 title: 'Мой прогресс',
-                subtitle: 'Следи за результатами обучения',
+                subtitle: 'Посмотреть свою статистику и достижения',
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const ProgressScreen(),
+                    ),
+                  );
+                },
               ),
             ],
           ),
