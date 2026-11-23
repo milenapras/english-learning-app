@@ -299,7 +299,10 @@ export class StudySessionsService {
     });
   }
 
+  
   async getStats(userId: number) {
+    const now = new Date();
+
     const [
       totalSessions,
       completedSessions,
@@ -307,6 +310,8 @@ export class StudySessionsService {
       answeredCount,
       correctCount,
       studyWordsCount,
+      learnedWordsCount,
+      dueWordsCount,
     ] = await Promise.all([
       this.prisma.studySession.count({
         where: { userId },
@@ -341,6 +346,41 @@ export class StudySessionsService {
         where: {
           userId,
           removedAt: null,
+          meaning: {
+            deletedAt: null,
+          },
+        },
+      }),
+
+      this.prisma.userStudyWord.count({
+        where: {
+          userId,
+          removedAt: null,
+          meaning: {
+            deletedAt: null,
+            userProgress: {
+              some: {
+                userId,
+                learnedAt: { not: null },
+              },
+            },
+          },
+        },
+      }),
+
+      this.prisma.userStudyWord.count({
+        where: {
+          userId,
+          removedAt: null,
+          meaning: {
+            deletedAt: null,
+            userProgress: {
+              some: {
+                userId,
+                nextReviewAt: { lte: now },
+              },
+            },
+          },
         },
       }),
     ]);
@@ -359,8 +399,11 @@ export class StudySessionsService {
           ? Math.round((correctCount / answeredCount) * 100)
           : 0,
       studyWordsCount,
+      learnedWordsCount,
+      dueWordsCount,
     };
   }
+
 
 
   async findOne(userId: number, sessionId: bigint) {
