@@ -15,6 +15,11 @@ type TranslationCandidate = {
   id: number;
   meaningId: number;
   translationRu: string;
+  meaning: {
+    word: {
+      english: string;
+    };
+  };
 };
 
 function shuffle<T>(items: T[]): T[] {
@@ -144,6 +149,15 @@ export class StudySessionsService {
           id: true,
           meaningId: true,
           translationRu: true,
+          meaning: {
+            select: {
+              word: {
+                select: {
+                  english: true,
+                },
+              },
+            },
+          },
         },
       });
 
@@ -166,8 +180,19 @@ export class StudySessionsService {
 
         const distractors: TranslationCandidate[] = [];
 
+        const currentEnglishWord = meaning.word.english
+          .trim()
+          .toLowerCase();
+
         for (const candidate of shuffle(allTranslations)) {
-          if (candidate.meaningId === meaning.id) continue;
+          // Исключаем все значения текущего английского слова.
+          const candidateEnglishWord = candidate.meaning.word.english
+            .trim()
+            .toLowerCase();
+
+          if (candidateEnglishWord === currentEnglishWord) continue;
+
+          // Исключаем повторяющиеся русские переводы.
           if (seenTexts.has(candidate.translationRu)) continue;
 
           seenTexts.add(candidate.translationRu);
@@ -337,6 +362,7 @@ export class StudySessionsService {
     };
   }
 
+
   async findOne(userId: number, sessionId: bigint) {
     const session = await this.prisma.studySession.findFirst({
       where: {
@@ -375,6 +401,14 @@ export class StudySessionsService {
                 sortOrder: true,
               },
             },
+            attempts: {
+              where: { userId },
+              select: {
+                selectedOptionId: true,
+                isCorrect: true,
+                answeredAt: true,
+              },
+            },
           },
         },
       },
@@ -387,20 +421,32 @@ export class StudySessionsService {
     return {
       ...session,
       id: session.id.toString(),
-      questions: session.questions.map((question) => ({
-        id: question.id.toString(),
-        meaningId: question.meaningId,
-        sortOrder: question.sortOrder,
-        word: {
-          english: question.meaning.word.english,
-          partOfSpeech: question.meaning.partOfSpeech,
-          cefrLevel: question.meaning.cefrLevel,
-        },
-        options: question.options.map((option) => ({
-          ...option,
-          id: option.id.toString(),
-        })),
-      })),
+      questions: session.questions.map((question) => {
+        const attempt = question.attempts[0];
+
+        return {
+          id: question.id.toString(),
+          meaningId: question.meaningId,
+          sortOrder: question.sortOrder,
+          word: {
+            english: question.meaning.word.english,
+            partOfSpeech: question.meaning.partOfSpeech,
+            cefrLevel: question.meaning.cefrLevel,
+          },
+          options: question.options.map((option) => ({
+            ...option,
+            id: option.id.toString(),
+          })),
+          answer: attempt
+            ? {
+                selectedOptionId:
+                  attempt.selectedOptionId?.toString() ?? null,
+                isCorrect: attempt.isCorrect,
+                answeredAt: attempt.answeredAt,
+              }
+            : null,
+        };
+      }),
     };
   }
 

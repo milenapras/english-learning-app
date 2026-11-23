@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import '../../../words/presentation/screens/words_screen.dart';
 import '../../../study-words/presentation/screens/my_words_screen.dart';
+import '../../../study-sessions/presentation/screens/study_sessions_screen.dart';
 
 class DashboardScreen extends StatelessWidget {
   final String? displayName;
@@ -158,6 +159,14 @@ class DashboardScreen extends StatelessWidget {
                 icon: Icons.school_outlined,
                 title: 'Уроки',
                 subtitle: 'Проверяй свои знания',
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const StudySessionsScreen(),
+                    ),
+                  );
+                },
               ),
 
               const SizedBox(height: 12),

@@ -25,7 +25,7 @@ export class WordsService {
       ...(partOfSpeech && { partOfSpeech }),
     };
 
-    const [meanings, total] = await this.prisma.$transaction([
+    const [meanings, total] = await Promise.all([
       this.prisma.wordMeaning.findMany({
         where,
         select: {
