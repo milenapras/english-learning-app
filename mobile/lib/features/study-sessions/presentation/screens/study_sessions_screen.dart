@@ -75,18 +75,124 @@ class _StudySessionsScreenState extends State<StudySessionsScreen> {
         _isCreating = false;
       });
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            e.toString().replaceFirst('Exception: ', ''),
-          ),
-        ),
+      _showSessionCreationError(
+        e.toString().replaceFirst('Exception: ', ''),
       );
     }
   }
 
+  void _showSessionCreationError(String message) {
+    String title = 'Не удалось создать урок';
+    String description = message;
+
+    if (message.contains('Сначала добавь слова')) {
+      title = 'Пока нет слов для урока';
+      description =
+          'Добавь слова в свой личный список, '
+          'чтобы мы могли подготовить для тебя урок.';
+    } else if (message.contains('Все слова пока повторены')) {
+      title = 'Ты всё повторил!';
+      description =
+          'На данный момент новых слов нет, а остальные '
+          'пока не готовы к повторению. Загляни позже '
+          'или добавь новые слова в свой список.';
+    } else if (message.contains('Это слово пока рано повторять')) {
+      title = 'Пока рано повторять';
+      description =
+          'Срок следующего повторения этого слова ещё не наступил. '
+          'Попробуй продолжить урок позже.';
+    }
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        return Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Align(
+                  alignment: Alignment.topRight,
+                  child: IconButton(
+                    onPressed: () => Navigator.pop(dialogContext),
+                    icon: const Icon(Icons.close),
+                    tooltip: 'Закрыть',
+                  ),
+                ),
+                Container(
+                  width: 72,
+                  height: 72,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE8F3EF),
+                    borderRadius: BorderRadius.circular(22),
+                  ),
+                  child: const Icon(
+                    Icons.menu_book_rounded,
+                    size: 38,
+                    color: Color(0xFF39836F),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 21,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF202B26),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  description,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    height: 1.5,
+                    color: Color(0xFF68736E),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () => Navigator.pop(dialogContext),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF39836F),
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 15),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    child: const Text(
+                      'Понятно',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   Future<void> _continueSession(String sessionId) async {
     try {
+      // Сначала пропускаем слова, которые пока нельзя повторять.
+      await _service.skipUnavailableQuestions(sessionId);
+
+      // Затем загружаем обновлённое состояние урока.
       final session = await _service.getSession(sessionId);
 
       if (!mounted) return;

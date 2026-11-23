@@ -60,6 +60,34 @@ class StudySessionService {
     return decoded;
   }
 
+  Future<Map<String, dynamic>> skipUnavailableQuestions(
+    String sessionId,
+  ) async {
+    final accessToken = await AuthStorage.getAccessToken();
+
+    if (accessToken == null || accessToken.isEmpty) {
+      throw Exception('Необходимо авторизоваться');
+    }
+
+    final response = await _apiService.post(
+      '/study-sessions/$sessionId/skip-unavailable',
+      body: {},
+      accessToken: accessToken,
+    );
+
+    if (response.statusCode != 200 && response.statusCode != 201) {
+      throw Exception(_getErrorMessage(response.body));
+    }
+
+    final decoded = jsonDecode(response.body);
+
+    if (decoded is! Map<String, dynamic>) {
+      throw Exception('Некорректный ответ сервера');
+    }
+
+    return decoded;
+  }
+
   // Создание нового занятия
   Future<Map<String, dynamic>> createSession({
     int questionCount = 10,
@@ -104,6 +132,21 @@ class StudySessionService {
         }
 
         if (message is String) {
+          if (message.contains('All words have been reviewed')) {
+            return 'Все слова пока повторены. Загляни позже, '
+                'когда подойдёт время следующего повторения, '
+                'или добавь новые слова в свой список.';
+          }
+
+          if (message.contains('Add words with translations to your study list')) {
+            return 'Сначала добавь слова в свой список для изучения, '
+                'чтобы начать урок.';
+}
+          if (message.contains('This word is not due for review yet')) {
+            return 'Это слово пока рано повторять. '
+                'Вернись к нему позже.';
+          }
+
           return message;
         }
       }

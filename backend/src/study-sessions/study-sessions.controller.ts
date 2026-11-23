@@ -72,6 +72,21 @@ export class StudySessionsController {
     );
   }
 
+  @Post(":id/skip-unavailable")
+  skipUnavailable(
+    @Req() req: AuthenticatedRequest,
+    @Param("id") id: string,
+  ) {
+    if (!/^[1-9]\d*$/.test(id)) {
+      throw new BadRequestException("Session ID must be a positive integer");
+    }
+
+    return this.studySessionsService.skipUnavailable(
+      req.user.userId,
+      BigInt(id),
+    );
+  }
+
   @Post(":id/complete")
   complete(@Req() req: AuthenticatedRequest, @Param("id") id: string) {
     if (!/^[1-9]\d*$/.test(id)) {

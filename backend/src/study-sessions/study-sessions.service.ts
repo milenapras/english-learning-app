@@ -37,9 +37,10 @@ function shuffle<T>(items: T[]): T[] {
 export class StudySessionsService {
   constructor(private readonly prisma: PrismaService) {}
 
+
   async create(userId: number, dto: CreateStudySessionDto) {
     const now = new Date();
-
+  
     // 1. Получаем активные значения из личного списка.
     const selectedMeanings = await this.prisma.userStudyWord.findMany({
       where: {
@@ -60,22 +61,23 @@ export class StudySessionsService {
         meaningId: true,
       },
     });
-
+  
     if (selectedMeanings.length === 0) {
       throw new BadRequestException(
         "Add words with translations to your study list before starting a lesson",
       );
     }
-
+  
     const selectedMeaningIds = selectedMeanings.map(
       (item) => item.meaningId,
     );
-
+  
     // 2. Получаем значения с переводами и прогрессом.
     const meanings = await this.prisma.wordMeaning.findMany({
       where: {
         id: { in: selectedMeaningIds },
         ownerId: null,
+        deletedAt: null,
         word: {
           source: "CATALOG",
         },
@@ -100,15 +102,15 @@ export class StudySessionsService {
         },
       },
     });
-
-    // 3. Определяем количество вопросов.
+  
+    // 3. Определяем максимальное количество вопросов.
     const questionCount = Math.min(
       Math.max(dto.questionCount ?? 10, 1),
       20,
-      meanings.length,
     );
-
-    // 4. Разделяем значения на ожидающие повторения и остальные.
+  
+    // 4. Выбираем слова, срок повторения которых уже наступил.
+    // Сюда входят как изучаемые, так и выученные слова.
     const dueMeanings = meanings.filter((meaning) =>
       meaning.userProgress.some(
         (progress) =>
@@ -116,25 +118,36 @@ export class StudySessionsService {
           progress.nextReviewAt <= now,
       ),
     );
-
-    const otherMeanings = meanings.filter(
-      (meaning) =>
-        !dueMeanings.some((dueMeaning) => dueMeaning.id === meaning.id),
+  
+    // 5. Отдельно получаем совершенно новые слова.
+    const newMeanings = meanings.filter(
+      (meaning) => meaning.userProgress.length === 0,
     );
-
-    // 5. Сначала выбираем значения для повторения.
+  
+    // 6. Сначала добавляем слова для повторения, затем новые.
+    // Слова, срок повторения которых ещё не наступил,
+    // в урок не попадают.
     const questions = [
       ...shuffle(dueMeanings),
-      ...shuffle(otherMeanings),
+      ...shuffle(newMeanings),
     ].slice(0, questionCount);
-
-    // 6. Считаем действительно новые значения.
+  
+    // Если нет новых и ожидающих повторения слов,
+    // не создаём пустой урок.
+    if (questions.length === 0) {
+      throw new BadRequestException(
+        "All words have been reviewed. Come back when your next review is due or add new words.",
+      );
+    }
+  
+    // 7. Считаем количество новых значений.
     const newWordCount = questions.filter(
       (meaning) => meaning.userProgress.length === 0,
     ).length;
-
-    // 7. Получаем переводы для неправильных вариантов.
+  
+    // 8. Получаем переводы для неправильных вариантов.
     // Используем только публичные значения каталога.
+  
     const allTranslations =
       await this.prisma.wordTranslation.findMany({
         where: {
@@ -161,7 +174,7 @@ export class StudySessionsService {
         },
       });
 
-    // 8. Создаём урок и вопросы в одной транзакции.
+    // 9. Создаём урок и вопросы в одной транзакции.
     const session = await this.prisma.$transaction(async (tx) => {
       const createdSession = await tx.studySession.create({
         data: {
@@ -262,6 +275,7 @@ export class StudySessionsService {
               where: { userId },
               select: {
                 isCorrect: true,
+                selectedOptionId: true,
               },
             },
           },
@@ -274,12 +288,22 @@ export class StudySessionsService {
         (question) => question.attempts,
       );
 
-      const answeredCount = attempts.length;
-      const correctCount = attempts.filter(
+      const answeredAttempts = attempts.filter(
+        (attempt) => attempt.selectedOptionId !== null,
+      );
+      
+      const skippedCount = attempts.filter(
+        (attempt) => attempt.selectedOptionId === null,
+      ).length;
+      
+      const answeredCount = answeredAttempts.length;
+      
+      const correctCount = answeredAttempts.filter(
         (attempt) => attempt.isCorrect,
       ).length;
+      
       const incorrectCount = answeredCount - correctCount;
-
+      
       return {
         id: session.id.toString(),
         status: session.status,
@@ -290,7 +314,11 @@ export class StudySessionsService {
         answeredCount,
         correctCount,
         incorrectCount,
-        unansweredCount: Math.max(0, session.questionCount - answeredCount),
+        skippedCount,
+        unansweredCount: Math.max(
+          0,
+          session.questionCount - answeredCount - skippedCount,
+        ),
         accuracy:
           answeredCount > 0
             ? Math.round((correctCount / answeredCount) * 100)
@@ -332,12 +360,16 @@ export class StudySessionsService {
       }),
 
       this.prisma.answerAttempt.count({
-        where: { userId },
+        where: {
+          userId,
+          selectedOptionId: { not: null },
+        },
       }),
-
+      
       this.prisma.answerAttempt.count({
         where: {
           userId,
+          selectedOptionId: { not: null },
           isCorrect: true,
         },
       }),
@@ -404,7 +436,93 @@ export class StudySessionsService {
     };
   }
 
-
+  async skipUnavailable(userId: number, sessionId: bigint) {
+    return this.prisma.$transaction(async (tx) => {
+      const session = await tx.studySession.findFirst({
+        where: {
+          id: sessionId,
+          userId,
+        },
+        select: {
+          id: true,
+          status: true,
+        },
+      });
+  
+      if (!session) {
+        throw new NotFoundException("Study session not found");
+      }
+  
+      if (session.status !== "IN_PROGRESS") {
+        throw new ConflictException(
+          "Cannot skip questions in a completed session",
+        );
+      }
+  
+      const now = new Date();
+  
+      // Находим вопросы, на которые пользователь ещё не отвечал.
+      const unansweredQuestions =
+        await tx.studySessionQuestion.findMany({
+          where: {
+            sessionId: session.id,
+            attempts: {
+              none: { userId },
+            },
+          },
+          select: {
+            id: true,
+            meaningId: true,
+          },
+        });
+  
+      if (unansweredQuestions.length === 0) {
+        return { skippedCount: 0 };
+      }
+  
+      const meaningIds = unansweredQuestions.map(
+        (question) => question.meaningId,
+      );
+  
+      // Находим слова, срок повторения которых ещё не наступил.
+      const unavailableProgress = await tx.userWordProgress.findMany({
+        where: {
+          userId,
+          meaningId: { in: meaningIds },
+          nextReviewAt: { gt: now },
+        },
+        select: {
+          meaningId: true,
+        },
+      });
+  
+      const unavailableMeaningIds = new Set(
+        unavailableProgress.map((progress) => progress.meaningId),
+      );
+  
+      const questionsToSkip = unansweredQuestions.filter(
+        (question) => unavailableMeaningIds.has(question.meaningId),
+      );
+  
+      if (questionsToSkip.length === 0) {
+        return { skippedCount: 0 };
+      }
+  
+      const result = await tx.answerAttempt.createMany({
+        data: questionsToSkip.map((question) => ({
+          userId,
+          questionId: question.id,
+          selectedOptionId: null,
+          isCorrect: false,
+        })),
+        skipDuplicates: true,
+      });
+  
+      return {
+        skippedCount: result.count,
+      };
+    });
+  }
 
   async findOne(userId: number, sessionId: bigint) {
     const session = await this.prisma.studySession.findFirst({
@@ -591,6 +709,31 @@ export class StudySessionsService {
         },
       });
 
+      // 6.1. Если слово ещё не пора повторять, автоматически пропускаем вопрос.
+      if (
+        currentProgress?.nextReviewAt &&
+        currentProgress.nextReviewAt > now
+      ) {
+        await tx.answerAttempt.create({
+          data: {
+            userId,
+            questionId: question.id,
+            selectedOptionId: null,
+            isCorrect: false,
+            responseTimeMs: dto.responseTimeMs,
+          },
+        });
+
+        return {
+          questionId: question.id.toString(),
+          isSkipped: true,
+          isCorrect: null,
+          selectedOption: null,
+          correctOption: null,
+          progress: null,
+        };
+      }
+
       const easeFactor = currentProgress?.easeFactor ?? 2.5;
 
       const {
@@ -728,14 +871,25 @@ export class StudySessionsService {
         },
         select: {
           isCorrect: true,
+          selectedOptionId: true,
         },
       });
 
-      const correctCount = attempts.filter(
+      const answeredAttempts = attempts.filter(
+        (attempt) => attempt.selectedOptionId !== null,
+      );
+      
+      const skippedCount = attempts.filter(
+        (attempt) => attempt.selectedOptionId === null,
+      ).length;
+      
+      const answeredCount = answeredAttempts.length;
+      
+      const correctCount = answeredAttempts.filter(
         (attempt) => attempt.isCorrect,
       ).length;
-
-      const incorrectCount = attempts.length - correctCount;
+      
+      const incorrectCount = answeredCount - correctCount;
 
       const completedAt = new Date();
 
@@ -768,12 +922,13 @@ export class StudySessionsService {
         status: "COMPLETED",
         completedAt,
         questionCount,
-        answeredCount: attempts.length,
+        answeredCount,
         correctCount,
         incorrectCount,
+        skippedCount,
         unansweredCount: Math.max(
           0,
-          questionCount - attempts.length,
+          questionCount - answeredCount - skippedCount,
         ),
       };
     });

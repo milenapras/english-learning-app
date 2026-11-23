@@ -56,50 +56,64 @@ class _StudyLessonScreenState extends State<StudyLessonScreen> {
     }
   }
 
-  Future<void> _submitAnswer(String selectedOptionId) async {
+  
+    Future<void> _submitAnswer(String selectedOptionId) async {
     if (_isSubmitting || _isCorrect != null) return;
 
     setState(() {
-      _isSubmitting = true;
-      _error = null;
+        _isSubmitting = true;
+        _error = null;
     });
 
     try {
-      final response = await _service.submitAnswer(
+        final response = await _service.submitAnswer(
         sessionId: _sessionId,
         questionId: _currentQuestion['id'].toString(),
         selectedOptionId: selectedOptionId,
         responseTimeMs: _questionStopwatch.elapsedMilliseconds,
-      );
+        );
 
-      if (!mounted) return;
+        if (!mounted) return;
 
-      final isCorrect = response['isCorrect'] == true;
-      final correctOption = response['correctOption'];
+        // Если сервер пропустил вопрос, сразу переходим дальше.
+        if (response['isSkipped'] == true) {
+        _questionStopwatch.stop();
 
-      String? correctTranslation;
+        setState(() {
+            _isSubmitting = false;
+        });
 
-      if (correctOption is Map) {
+        await _goToNextQuestion();
+        return;
+        }
+
+        final isCorrect = response['isCorrect'] == true;
+        final correctOption = response['correctOption'];
+
+        String? correctTranslation;
+
+        if (correctOption is Map) {
         correctTranslation =
             correctOption['translationTextSnapshot']?.toString();
-      }
+        }
 
-      setState(() {
+        setState(() {
         _isCorrect = isCorrect;
         _correctTranslation = correctTranslation;
         _isSubmitting = false;
-      });
+        });
 
-      _questionStopwatch.stop();
+        _questionStopwatch.stop();
     } catch (e) {
-      if (!mounted) return;
+        if (!mounted) return;
 
-      setState(() {
+        setState(() {
         _isSubmitting = false;
         _error = e.toString().replaceFirst('Exception: ', '');
-      });
+        });
     }
-  }
+    }
+
 
   Future<void> _goToNextQuestion() async {
     if (_isSubmitting || _isCompleting) return;
