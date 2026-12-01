@@ -252,13 +252,14 @@ model UserWordProgress {
 
 model WordCollection {
   id          Int      @id @default(autoincrement())
-  ownerId     Int
+  ownerId     Int?
   name        String
   description String?
+  imageUrl    String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  owner User             @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  owner User?             @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   words CollectionWord[]
 
   @@index([ownerId, createdAt])
@@ -277,3 +278,4 @@ model CollectionWord {
   @@unique([collectionId, sortOrder])
   @@index([meaningId])
 }
+

@@ -125,6 +125,71 @@ const words = [
   },
 ] as const;
 
+const systemCollections = [
+  {
+    name: 'Everyday English',
+    description: 'Useful English words for everyday life.',
+    words: [
+      {
+        english: 'apple',
+        definition: 'A round fruit with red, green, or yellow skin.',
+      },
+      {
+        english: 'beautiful',
+        definition: 'Very attractive or pleasing to look at.',
+      },
+      {
+        english: 'get',
+        definition: 'To receive or obtain something.',
+      },
+    ],
+  },
+  {
+    name: 'Travel & Journey',
+    description: 'English vocabulary for travelling and exploring new places.',
+    words: [
+      {
+        english: 'journey',
+        definition: 'The act of travelling from one place to another.',
+      },
+      {
+        english: 'get',
+        definition: 'To arrive at a place.',
+      },
+      {
+        english: 'opportunity',
+        definition: 'A situation that makes it possible to do something.',
+      },
+    ],
+  },
+  {
+    name: 'Learning & Success',
+    description: 'Words about learning, personal growth and achievements.',
+    words: [
+      {
+        english: 'learn',
+        definition: 'To gain knowledge or skill through study or experience.',
+      },
+      {
+        english: 'improve',
+        definition: 'To become better or make something better.',
+      },
+      {
+        english: 'confident',
+        definition: 'Feeling sure about your abilities or yourself.',
+      },
+      {
+        english: 'achieve',
+        definition: 'To succeed in doing or getting something.',
+      },
+      {
+        english: 'opportunity',
+        definition: 'A situation that makes it possible to do something.',
+      },
+    ],
+  },
+] as const;
+
 async function main() {
   let meaningsProcessed = 0;
 
@@ -200,7 +265,108 @@ async function main() {
     });
   }
 
-  console.log(`Seed completed: ${words.length} words, ${meaningsProcessed} meanings processed.`);
+  let collectionsProcessed = 0;
+  let collectionWordsProcessed = 0;
+
+  for (const collectionData of systemCollections) {
+    await prisma.$transaction(async (tx) => {
+      let collection = await tx.wordCollection.findFirst({
+        where: {
+          ownerId: null,
+          name: collectionData.name,
+        },
+      });
+
+      if (!collection) {
+        collection = await tx.wordCollection.create({
+          data: {
+            ownerId: null,
+            name: collectionData.name,
+            description: collectionData.description,
+          },
+        });
+      } else {
+        collection = await tx.wordCollection.update({
+          where: { id: collection.id },
+          data: {
+            description: collectionData.description,
+          },
+        });
+      }
+
+      const existingLinks = await tx.collectionWord.findMany({
+        where: {
+          collectionId: collection.id,
+        },
+        select: {
+          meaningId: true,
+          sortOrder: true,
+        },
+      });
+
+      const existingMeaningIds = new Set(
+        existingLinks.map((link) => link.meaningId),
+      );
+
+      let nextSortOrder =
+        existingLinks.length > 0
+          ? Math.max(...existingLinks.map((link) => link.sortOrder)) + 1
+          : 0;
+
+      for (const item of collectionData.words) {
+        const word = await tx.word.findFirst({
+          where: {
+            english: item.english,
+            source: 'CATALOG',
+            ownerId: null,
+          },
+        });
+
+        if (!word) {
+          throw new Error(
+            `Catalog word "${item.english}" not found.`,
+          );
+        }
+
+        const meaning = await tx.wordMeaning.findFirst({
+          where: {
+            wordId: word.id,
+            ownerId: null,
+            definition: item.definition,
+            deletedAt: null,
+          },
+        });
+
+        if (!meaning) {
+          throw new Error(
+            `Meaning "${item.definition}" for "${item.english}" not found.`,
+          );
+        }
+
+        if (existingMeaningIds.has(meaning.id)) {
+          continue;
+        }
+
+        await tx.collectionWord.create({
+          data: {
+            collectionId: collection.id,
+            meaningId: meaning.id,
+            sortOrder: nextSortOrder,
+          },
+        });
+
+        existingMeaningIds.add(meaning.id);
+        nextSortOrder++;
+        collectionWordsProcessed++;
+      }
+
+      collectionsProcessed++;
+    });
+  }
+
+  console.log(
+    `Seed completed: ${words.length} words, ${meaningsProcessed} meanings, ${collectionsProcessed} system collections, ${collectionWordsProcessed} collection links processed.`,
+  );
 }
 
 main()
