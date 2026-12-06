@@ -4,6 +4,7 @@ import '../../../words/presentation/screens/words_screen.dart';
 import '../../../study-words/presentation/screens/my_words_screen.dart';
 import '../../../study-sessions/presentation/screens/study_sessions_screen.dart';
 import '../../../progress/presentation/screens/progress_screen.dart';
+import '../../../collections/presentation/screens/collections_screen.dart';
 
 class DashboardScreen extends StatelessWidget {
   final String? displayName;
@@ -135,6 +136,22 @@ class DashboardScreen extends StatelessWidget {
                         builder: (context) => const WordsScreen(),
                     ),
                     );
+                },
+              ),
+
+              const SizedBox(height: 12),
+
+              _buildSection(
+                icon: Icons.collections_bookmark_outlined,
+                title: 'Подборки',
+                subtitle: 'Изучай слова по тематическим подборкам',
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const CollectionsScreen(),
+                    ),
+                  );
                 },
               ),
 

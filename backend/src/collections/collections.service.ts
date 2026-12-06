@@ -109,24 +109,26 @@ import {
   
     // Редактирование личной подборки
     async update(
-      userId: number,
-      collectionId: number,
-      dto: UpdateCollectionDto,
-    ) {
-      await this.findOwnedCollection(userId, collectionId);
-  
-      return this.prisma.wordCollection.update({
-        where: { id: collectionId },
-        data: {
-          ...(dto.name !== undefined && { name: dto.name.trim() }),
-          ...(dto.description !== undefined && {
-            description: dto.description.trim() || null,
-          }),
-          ...(dto.imageUrl !== undefined && {
-            imageUrl: dto.imageUrl.trim() || null,
-          }),
-        },
-      });
+        userId: number,
+        collectionId: number,
+        dto: UpdateCollectionDto,
+      ) {
+        await this.findOwnedCollection(userId, collectionId);
+
+        return this.prisma.wordCollection.update({
+          where: { id: collectionId },
+          data: {
+            ...(dto.name !== undefined && {
+              name: dto.name.trim(),
+            }),
+            ...(dto.description !== undefined && {
+              description: dto.description?.trim() || null,
+            }),
+            ...(dto.imageUrl !== undefined && {
+              imageUrl: dto.imageUrl?.trim() || null,
+            }),
+          },
+        });
     }
   
     // Удаление личной подборки
