@@ -10,20 +10,49 @@ import { UpdateMeaningDto } from './dto/update-meaning.dto';
 export class WordsService {
   constructor(private readonly prisma: PrismaService) {}
 
+  
   async findAll(query: FindWordsQueryDto) {
-    const { level, partOfSpeech } = query;
+    const { level, partOfSpeech, search } = query;
 
     const page = query.page ?? 1;
     const limit = query.limit ?? 20;
 
     const where = {
       ownerId: null,
+      deletedAt: null,
+      isPublished: true,
+      translations: {
+        some: {},
+      },
       word: {
         source: 'CATALOG' as const,
       },
       ...(level && { cefrLevel: level }),
       ...(partOfSpeech && { partOfSpeech }),
+      ...(search && {
+        OR: [
+          {
+            word: {
+              english: {
+                contains: search,
+                mode: 'insensitive' as const,
+              },
+            },
+          },
+          {
+            translations: {
+              some: {
+                translationRu: {
+                  contains: search,
+                  mode: 'insensitive' as const,
+                },
+              },
+            },
+          },
+        ],
+      }),
     };
+
 
     const [meanings, total] = await Promise.all([
       this.prisma.wordMeaning.findMany({
@@ -91,6 +120,7 @@ export class WordsService {
       },
     };
   }
+
 
   async create(userId: number, dto: CreateWordDto) {
     return this.prisma.word.create({

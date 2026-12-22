@@ -1,6 +1,15 @@
 
 import { Transform } from 'class-transformer';
-import { IsEnum, IsInt, IsOptional, Max, Min } from 'class-validator';
+import {
+  IsEnum,
+  IsInt,
+  IsOptional,
+  IsString,
+  Max,
+  MaxLength,
+  Min,
+} from 'class-validator';
+
 import { EnglishLevel, PartOfSpeech } from '../../generated/prisma/enums';
 
 export class FindWordsQueryDto {
@@ -24,4 +33,12 @@ export class FindWordsQueryDto {
   @Min(1)
   @Max(100)
   limit = 20;
+
+  @IsOptional()
+  @Transform(({ value }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
+  @IsString()
+  @MaxLength(100)
+  search?: string;
 }

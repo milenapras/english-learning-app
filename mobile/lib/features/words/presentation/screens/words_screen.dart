@@ -1,4 +1,5 @@
 
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -16,52 +17,120 @@ class WordsScreen extends StatefulWidget {
 
 class _WordsScreenState extends State<WordsScreen> {
   final ApiService _apiService = ApiService();
+
   final TextEditingController _searchController =
-    TextEditingController();
+      TextEditingController();
+
+  final ScrollController _scrollController = ScrollController();
+
+  Timer? _searchDebounce;
+
+  static const int _pageSize = 20;
 
   String _searchQuery = '';
 
-  List<dynamic> _words = [];
+  List<Map<String, dynamic>> _words = [];
 
   Set<String> _studyMeaningIds = {};
   final Set<String> _updatingMeaningIds = {};
-  bool _isLoadingStudyWords = true;
 
+  bool _isLoadingStudyWords = true;
   bool _isLoading = true;
+  bool _isLoadingMore = false;
+
   String? _errorMessage;
+  String? _loadMoreError;
+
+  int _currentPage = 0;
+  int _totalPages = 1;
+  int _totalMeanings = 0;
+
+  int _requestVersion = 0;
 
   @override
   void initState() {
     super.initState();
+
+    _scrollController.addListener(_onScroll);
+
     _loadWords();
     _loadStudyWords();
   }
 
-  Future<void> _loadWords() async {
+  // Загрузка каталога.
+  Future<void> _loadWords({bool refresh = false}) async {
+    if (_isLoadingMore) return;
+
+    final requestVersion = ++_requestVersion;
+
     setState(() {
       _isLoading = true;
       _errorMessage = null;
+      _loadMoreError = null;
+
+      if (refresh) {
+        _words = [];
+        _currentPage = 0;
+        _totalPages = 1;
+        _totalMeanings = 0;
+      }
     });
 
     try {
-      final response = await _apiService.get('/words');
+      final encodedSearch = Uri.encodeQueryComponent(
+        _searchQuery.trim(),
+      );
 
-      if (response.statusCode == 200) {
-        final responseData = jsonDecode(response.body);
+      final searchParameter = encodedSearch.isEmpty
+          ? ''
+          : '&search=$encodedSearch';
 
-        setState(() {
-          _words = responseData['data'] ?? [];
-          _isLoading = false;
-        });
-      } else {
-        setState(() {
-          _errorMessage = 'Не удалось загрузить слова';
-          _isLoading = false;
-        });
+      final response = await _apiService.get(
+        '/words?page=1&limit=$_pageSize$searchParameter',
+      );
+
+      if (response.statusCode != 200) {
+        throw Exception('Не удалось загрузить каталог');
       }
-    } catch (e) {
+
+      final responseData = jsonDecode(response.body);
+
+      final items = List<dynamic>.from(
+        responseData['data'] ?? [],
+      );
+
+      final pagination =
+          responseData['pagination'] as Map? ?? {};
+
+      if (!mounted || requestVersion != _requestVersion) {
+        return;
+      }
+
       setState(() {
-        _errorMessage = 'Ошибка подключения к серверу';
+        _words = items
+            .map((item) => Map<String, dynamic>.from(item as Map))
+            .toList();
+
+        _currentPage = 1;
+        _totalPages =
+            (pagination['totalPages'] as num?)?.toInt() ?? 1;
+        _totalMeanings =
+            (pagination['total'] as num?)?.toInt() ?? 0;
+
+        _isLoading = false;
+      });
+
+      debugPrint(
+        'WORDS LOADED: ${_words.length} meanings, '
+        'page $_currentPage of $_totalPages',
+      );
+    } catch (e) {
+      if (!mounted || requestVersion != _requestVersion) {
+        return;
+      }
+
+      setState(() {
+        _errorMessage = 'Не удалось загрузить каталог';
         _isLoading = false;
       });
 
@@ -69,6 +138,126 @@ class _WordsScreenState extends State<WordsScreen> {
     }
   }
 
+  // Загрузка следующей страницы при прокрутке.
+  Future<void> _loadNextPage() async {
+    if (_isLoading ||
+        _isLoadingMore ||
+        _currentPage >= _totalPages) {
+      return;
+    }
+
+    final requestVersion = _requestVersion;
+    final nextPage = _currentPage + 1;
+
+    setState(() {
+      _isLoadingMore = true;
+      _loadMoreError = null;
+    });
+
+    try {
+      final encodedSearch = Uri.encodeQueryComponent(
+        _searchQuery.trim(),
+      );
+
+      final searchParameter = encodedSearch.isEmpty
+          ? ''
+          : '&search=$encodedSearch';
+
+      final response = await _apiService.get(
+        '/words?page=$nextPage&limit=$_pageSize$searchParameter',
+      );
+
+      if (response.statusCode != 200) {
+        throw Exception('Не удалось загрузить страницу');
+      }
+
+      final responseData = jsonDecode(response.body);
+
+      final items = List<dynamic>.from(
+        responseData['data'] ?? [],
+      );
+
+      if (!mounted || requestVersion != _requestVersion) {
+        return;
+      }
+
+      setState(() {
+        final existingIds = _words
+            .map((item) => item['id'].toString())
+            .toSet();
+
+        for (final item in items) {
+          final meaning = Map<String, dynamic>.from(item as Map);
+          final id = meaning['id']?.toString();
+
+          if (id != null && existingIds.add(id)) {
+            _words.add(meaning);
+          }
+        }
+
+        _currentPage = nextPage;
+        _isLoadingMore = false;
+      });
+
+      debugPrint(
+        'WORDS PAGE LOADED: $nextPage / $_totalPages',
+      );
+    } catch (e) {
+      if (!mounted || requestVersion != _requestVersion) {
+        return;
+      }
+
+      setState(() {
+        _loadMoreError = 'Не удалось загрузить следующие слова';
+        _isLoadingMore = false;
+      });
+
+      debugPrint('WORDS NEXT PAGE ERROR: $e');
+    }
+  }
+
+  // Проверка приближения к концу списка.
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+
+    final position = _scrollController.position;
+
+    if (position.maxScrollExtent - position.pixels < 400) {
+      _loadNextPage();
+    }
+  }
+
+  // Поиск на сервере с задержкой.
+  void _onSearchChanged(String value) {
+    setState(() {
+      _searchQuery = value;
+    });
+
+    _searchDebounce?.cancel();
+
+    _searchDebounce = Timer(
+      const Duration(milliseconds: 350),
+      () {
+        if (!mounted) return;
+
+        _loadWords(refresh: true);
+      },
+    );
+  }
+
+  // Очистка поиска.
+  void _clearSearch() {
+    _searchDebounce?.cancel();
+    _searchController.clear();
+
+    setState(() {
+      _searchQuery = '';
+    });
+
+    _loadWords(refresh: true);
+  }
+
+  // Загружаем ID значений из личного списка.
   Future<void> _loadStudyWords() async {
     try {
       final accessToken = await AuthStorage.getAccessToken();
@@ -110,6 +299,7 @@ class _WordsScreenState extends State<WordsScreen> {
     }
   }
 
+  // Добавление или удаление значения из личного списка.
   Future<void> _toggleStudyWord(
     Map<String, dynamic> meaning,
   ) async {
@@ -193,14 +383,13 @@ class _WordsScreenState extends State<WordsScreen> {
     }
   }
 
-  // Группируем значения по английскому слову.
+  // Группируем загруженные значения по английскому слову.
   Map<String, List<Map<String, dynamic>>> _groupWords() {
     final Map<String, List<Map<String, dynamic>>> groupedWords = {};
 
-    for (final item in _words) {
-      final meaning = Map<String, dynamic>.from(item);
-
-      final english = meaning['word']?['english']?.toString() ?? '';
+    for (final meaning in _words) {
+      final english =
+          meaning['word']?['english']?.toString() ?? '';
 
       if (english.isEmpty) continue;
 
@@ -211,10 +400,76 @@ class _WordsScreenState extends State<WordsScreen> {
     return groupedWords;
   }
 
+  int _getTextMatchRank(String text, String query) {
+    final normalizedText = text.trim().toLowerCase();
+
+    if (normalizedText == query) return 0;
+    if (normalizedText.startsWith(query)) return 1;
+    if (normalizedText.contains(query)) return 2;
+
+    return 3;
+  }
+
+  int _getWordMatchRank(
+    MapEntry<String, List<Map<String, dynamic>>> entry,
+    String query,
+  ) {
+    var bestRank = _getTextMatchRank(entry.key, query);
+
+    for (final meaning in entry.value) {
+      final translations =
+          meaning['translations'] as List? ?? [];
+
+      for (final translation in translations) {
+        final russian =
+            (translation['translationRu'] ?? '').toString();
+
+        final rank = _getTextMatchRank(russian, query);
+
+        if (rank < bestRank) {
+          bestRank = rank;
+        }
+      }
+    }
+
+    return bestRank;
+  }
+
+  // Подготовка карточек и сортировка результатов.
+  List<MapEntry<String, List<Map<String, dynamic>>>>
+      _getFilteredWords() {
+    final groupedWords = _groupWords();
+    final query = _searchQuery.trim().toLowerCase();
+
+    final entries = groupedWords.entries.toList();
+
+    if (query.isNotEmpty) {
+      entries.sort((a, b) {
+        final aRank = _getWordMatchRank(a, query);
+        final bRank = _getWordMatchRank(b, query);
+
+        return aRank.compareTo(bRank);
+      });
+
+      return entries
+          .where((entry) => _getWordMatchRank(entry, query) < 3)
+          .toList();
+    }
+
+    return entries;
+  }
+
   @override
   void dispose() {
+    _searchDebounce?.cancel();
+
+    _scrollController
+      ..removeListener(_onScroll)
+      ..dispose();
+
     _searchController.dispose();
     _apiService.close();
+
     super.dispose();
   }
 
@@ -252,7 +507,7 @@ class _WordsScreenState extends State<WordsScreen> {
             Text(_errorMessage!),
             const SizedBox(height: 16),
             ElevatedButton(
-              onPressed: _loadWords,
+              onPressed: () => _loadWords(refresh: true),
               child: const Text('Повторить'),
             ),
           ],
@@ -260,168 +515,145 @@ class _WordsScreenState extends State<WordsScreen> {
       );
     }
 
-    if (_words.isEmpty) {
-      return const Center(
-        child: Text('В каталоге пока нет слов'),
-      );
-    }
-
-    final groupedWords = _groupWords();
-
-    final query = _searchQuery.trim().toLowerCase();
-
-    int getTextMatchRank(String text) {
-      final normalizedText = text.trim().toLowerCase();
-
-      if (normalizedText == query) return 0;
-      if (normalizedText.startsWith(query)) return 1;
-      if (normalizedText.contains(query)) return 2;
-
-      return 3;
-    }
-
-    int getWordMatchRank(
-      MapEntry<String, List<Map<String, dynamic>>> entry,
-    ) {
-      var bestRank = getTextMatchRank(entry.key);
-
-      for (final meaning in entry.value) {
-        final translations =
-            meaning['translations'] as List? ?? [];
-
-        for (final translation in translations) {
-          final russian =
-              (translation['translationRu'] ?? '').toString();
-
-          final rank = getTextMatchRank(russian);
-
-          if (rank < bestRank) {
-            bestRank = rank;
-          }
-        }
-      }
-
-      return bestRank;
-    }
-
-    final indexedWords =
-        groupedWords.entries.toList().asMap().entries.toList();
-
-    if (query.isNotEmpty) {
-      indexedWords.sort((a, b) {
-        final aRank = getWordMatchRank(a.value);
-        final bRank = getWordMatchRank(b.value);
-
-        final rankComparison = aRank.compareTo(bRank);
-
-        if (rankComparison != 0) {
-          return rankComparison;
-        }
-
-        // При одинаковом совпадении сохраняем исходный порядок.
-        return a.key.compareTo(b.key);
-      });
-    }
-
-    final filteredWords = indexedWords
-        .where((item) =>
-            query.isEmpty || getWordMatchRank(item.value) < 3)
-        .map((item) => item.value)
-        .toList();
-
+    final filteredWords = _getFilteredWords();
 
     return RefreshIndicator(
-      onRefresh: _loadWords,
-      child: ListView(
+      onRefresh: () => _loadWords(refresh: true),
+      child: ListView.builder(
+        controller: _scrollController,
+        physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(20),
+        itemCount: 2 +
+            filteredWords.length +
+            (_isLoadingMore || _loadMoreError != null ? 1 : 0),
+        itemBuilder: (context, index) {
+          if (index == 0) {
+            return _buildSearchField();
+          }
+
+          if (index == 1) {
+            return _buildCounter(filteredWords.length);
+          }
+
+          final wordIndex = index - 2;
+
+          if (wordIndex < filteredWords.length) {
+            final entry = filteredWords[wordIndex];
+
+            return _buildWordCard(
+              english: entry.key,
+              meanings: entry.value,
+              searchQuery: _searchQuery.trim(),
+            );
+          }
+
+          return _buildLoadingFooter();
+        },
+      ),
+    );
+  }
+
+  Widget _buildSearchField() {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: TextField(
+        controller: _searchController,
+        onChanged: _onSearchChanged,
+        decoration: InputDecoration(
+          hintText: 'Поиск по словам и переводам',
+          prefixIcon: const Icon(Icons.search),
+          suffixIcon: _searchQuery.isNotEmpty
+              ? IconButton(
+                  icon: const Icon(Icons.close),
+                  onPressed: _clearSearch,
+                )
+              : null,
+          filled: true,
+          fillColor: Colors.white,
+          contentPadding: const EdgeInsets.symmetric(
+            vertical: 14,
+          ),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(16),
+            borderSide: const BorderSide(
+              color: Color(0xFFE8ECE9),
+            ),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(16),
+            borderSide: const BorderSide(
+              color: Color(0xFFE8ECE9),
+            ),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(16),
+            borderSide: const BorderSide(
+              color: Color(0xFF39836F),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCounter(int loadedWords) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Row(
         children: [
-          TextField(
-            controller: _searchController,
-            onChanged: (value) {
-              setState(() {
-                _searchQuery = value;
-              });
-            },
-            decoration: InputDecoration(
-              hintText: 'Поиск по словам и переводам',
-              prefixIcon: const Icon(Icons.search),
-              suffixIcon: _searchQuery.isNotEmpty
-                  ? IconButton(
-                      icon: const Icon(Icons.close),
-                      onPressed: () {
-                        _searchController.clear();
-                        setState(() {
-                          _searchQuery = '';
-                        });
-                      },
-                    )
-                  : null,
-              filled: true,
-              fillColor: Colors.white,
-              contentPadding: const EdgeInsets.symmetric(
-                vertical: 14,
-              ),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: const BorderSide(
-                  color: Color(0xFFE8ECE9),
-                ),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: const BorderSide(
-                  color: Color(0xFFE8ECE9),
-                ),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: const BorderSide(
-                  color: Color(0xFF39836F),
-                ),
+          Expanded(
+            child: Text(
+              'Найдено значений: $_totalMeanings',
+              style: const TextStyle(
+                fontSize: 15,
+                color: Colors.black54,
               ),
             ),
           ),
-
-          const SizedBox(height: 20),
-
           Text(
-            'Найдено слов: ${filteredWords.length}',
+            'Загружено слов: $loadedWords',
             style: const TextStyle(
-              fontSize: 15,
+              fontSize: 13,
               color: Colors.black54,
             ),
           ),
-
-          const SizedBox(height: 16),
-
-          if (filteredWords.isEmpty)
-            const Padding(
-              padding: EdgeInsets.only(top: 40),
-              child: Center(
-                child: Text(
-                  'Слова не найдены',
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: Colors.black54,
-                  ),
-                ),
-              ),
-            )
-          else
-            ...filteredWords.map((entry) {
-              return _buildWordCard(
-                english: entry.key,
-                meanings: entry.value,
-                searchQuery: _searchQuery.trim(),
-              );
-            }),
         ],
       ),
     );
   }
 
-  // Одна карточка английского слова.
+  Widget _buildLoadingFooter() {
+    if (_loadMoreError != null) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 20),
+        child: Column(
+          children: [
+            Text(
+              _loadMoreError!,
+              style: const TextStyle(
+                color: Colors.black54,
+              ),
+            ),
+            TextButton(
+              onPressed: _loadNextPage,
+              child: const Text('Повторить загрузку'),
+            ),
+          ],
+        ),
+      );
+    }
 
+    return const Padding(
+      padding: EdgeInsets.symmetric(vertical: 20),
+      child: Center(
+        child: CircularProgressIndicator(
+          color: Color(0xFF39836F),
+        ),
+      ),
+    );
+  }
+
+  // Карточка английского слова.
   Widget _buildWordCard({
     required String english,
     required List<Map<String, dynamic>> meanings,
@@ -432,7 +664,8 @@ class _WordsScreenState extends State<WordsScreen> {
     final sortedMeanings = List<Map<String, dynamic>>.from(meanings);
 
     int getMeaningMatchRank(Map<String, dynamic> meaning) {
-      final translations = meaning['translations'] as List? ?? [];
+      final translations =
+          meaning['translations'] as List? ?? [];
 
       var bestRank = 3;
 
@@ -442,17 +675,7 @@ class _WordsScreenState extends State<WordsScreen> {
             .trim()
             .toLowerCase();
 
-        int rank;
-
-        if (russian == query) {
-          rank = 0;
-        } else if (russian.startsWith(query)) {
-          rank = 1;
-        } else if (russian.contains(query)) {
-          rank = 2;
-        } else {
-          rank = 3;
-        }
+        final rank = _getTextMatchRank(russian, query);
 
         if (rank < bestRank) {
           bestRank = rank;
@@ -464,27 +687,12 @@ class _WordsScreenState extends State<WordsScreen> {
 
     if (query.isNotEmpty &&
         !english.toLowerCase().contains(query)) {
-      final indexedMeanings = sortedMeanings
-          .asMap()
-          .entries
-          .toList();
-
-      indexedMeanings.sort((a, b) {
-        final aRank = getMeaningMatchRank(a.value);
-        final bRank = getMeaningMatchRank(b.value);
-
-        if (aRank != bRank) {
-          return aRank.compareTo(bRank);
-        }
-
-        // При одинаковом приоритете сохраняем исходный порядок.
-        return a.key.compareTo(b.key);
+      sortedMeanings.sort((a, b) {
+        return getMeaningMatchRank(a)
+            .compareTo(getMeaningMatchRank(b));
       });
-
-      sortedMeanings
-        ..clear()
-        ..addAll(indexedMeanings.map((item) => item.value));
     }
+
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
@@ -554,14 +762,13 @@ class _WordsScreenState extends State<WordsScreen> {
     );
   }
 
-
-  // Отдельное значение внутри раскрытого списка.
-
+  // Отдельное значение внутри карточки.
   Widget _buildMeaningItem(
     Map<String, dynamic> meaning, {
     bool isMatch = false,
   }) {
-    final translations = meaning['translations'] as List? ?? [];
+    final translations =
+        meaning['translations'] as List? ?? [];
 
     final translation = translations.isNotEmpty
         ? translations
@@ -573,6 +780,7 @@ class _WordsScreenState extends State<WordsScreen> {
     final partOfSpeech = meaning['partOfSpeech']?.toString();
 
     final meaningId = meaning['id'].toString();
+
     final isAdded = _studyMeaningIds.contains(meaningId);
     final isUpdating = _updatingMeaningIds.contains(meaningId);
 
@@ -687,7 +895,7 @@ class _WordsScreenState extends State<WordsScreen> {
     );
   }
 
-  // Правильное склонение слова "значение".
+  // Склонение слова «значение».
   String _meaningWord(int count) {
     if (count % 10 == 1 && count % 100 != 11) {
       return 'значение';
