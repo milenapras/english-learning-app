@@ -7,14 +7,44 @@ import { PrismaService } from "../prisma/prisma.service";
 export class StudyWordsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findAll(userId: number, page = 1, limit = 20) {
+  async findAll(
+    userId: number,
+    page = 1,
+    limit = 20,
+    search?: string,
+  ) {
+    
     const where = {
       userId,
       removedAt: null,
       meaning: {
         deletedAt: null,
+        isPublished: true,
+        ...(search && {
+          OR: [
+            {
+              word: {
+                english: {
+                  contains: search,
+                  mode: 'insensitive' as const,
+                },
+              },
+            },
+            {
+              translations: {
+                some: {
+                  translationRu: {
+                    contains: search,
+                    mode: 'insensitive' as const,
+                  },
+                },
+              },
+            },
+          ],
+        }),
       },
     };
+
 
     const [items, total] = await this.prisma.$transaction([
       this.prisma.userStudyWord.findMany({
@@ -26,6 +56,7 @@ export class StudyWordsService {
               translations: {
                 orderBy: { isPreferred: "desc" },
               },
+              examples: true,
             },
           },
         },
@@ -100,6 +131,7 @@ export class StudyWordsService {
         removedAt: null,
         meaning: {
           deletedAt: null,
+          isPublished: true,
           userProgress: {
             some: {
               userId,
@@ -171,6 +203,7 @@ export class StudyWordsService {
         id: meaningId,
         ownerId: null,
         deletedAt: null,
+        isPublished: true,
         word: {
           source: "CATALOG",
         },

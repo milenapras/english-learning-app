@@ -18,6 +18,7 @@ import { Request } from 'express';
 
 import { StudyWordsService } from './study-words.service';
 import { AddStudyWordDto } from './dto/add-study-word.dto';
+import { FindStudyWordsQueryDto } from './dto/find-study-words-query.dto';
 
 type AuthenticatedRequest = Request & {
   user: { userId: number; email: string };
@@ -31,18 +32,16 @@ export class StudyWordsController {
   @Get()
   findAll(
     @Req() req: AuthenticatedRequest,
-    @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
-    @Query('limit', new DefaultValuePipe(20), ParseIntPipe) limit: number,
+    @Query() query: FindStudyWordsQueryDto,
   ) {
-    const safePage = Math.max(1, page);
-    const safeLimit = Math.min(100, Math.max(1, limit));
-
     return this.studyWordsService.findAll(
       req.user.userId,
-      safePage,
-      safeLimit,
+      query.page,
+      query.limit,
+      query.search,
     );
   }
+  
 
   @Get('due')
   findDue(@Req() req: AuthenticatedRequest) {

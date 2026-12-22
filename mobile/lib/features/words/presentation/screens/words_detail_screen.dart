@@ -310,7 +310,47 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
                   fontSize: 15,
                   color: Colors.black54,
                 ),
-              ),
+              )
+            else
+              ...examples.map((example) {
+                final sentenceEn = example['sentenceEn'] ?? '';
+                final sentenceRu = example['sentenceRu'];
+
+                return Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.only(bottom: 12),
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF5F8F6),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        sentenceEn.toString(),
+                        style: const TextStyle(
+                          fontSize: 15,
+                          height: 1.5,
+                          color: Color(0xFF202B26),
+                        ),
+                      ),
+                      if (sentenceRu != null &&
+                          sentenceRu.toString().isNotEmpty) ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          sentenceRu.toString(),
+                          style: const TextStyle(
+                            fontSize: 14,
+                            height: 1.4,
+                            color: Colors.black54,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                );
+              }),
 
             const SizedBox(height: 36),
 
