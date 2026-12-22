@@ -14,25 +14,43 @@ import {
   
     // Системные подборки и личные подборки пользователя
     async findAll(userId: number) {
-      const collections = await this.prisma.wordCollection.findMany({
-        where: {
-          OR: [{ ownerId: null }, { ownerId: userId }],
-        },
-        include: {
-          _count: {
-            select: { words: true },
+        const collections = await this.prisma.wordCollection.findMany({
+          where: {
+            OR: [{ ownerId: null }, { ownerId: userId }],
           },
-        },
-        orderBy: [{ ownerId: 'desc' }, { createdAt: 'desc' }],
-      });
-  
-      return collections.map((collection) => ({
-        ...collection,
-        type: collection.ownerId === null ? 'SYSTEM' : 'USER',
-        wordsCount: collection._count.words,
-        _count: undefined,
-      }));
-    }
+          include: {
+            _count: {
+              select: {
+                words: {
+                  where: {
+                    meaning: {
+                      deletedAt: null,
+                      OR: [
+                        {
+                          ownerId: null,
+                          isPublished: true,
+                          word: { source: 'CATALOG', ownerId: null },
+                        },
+                        {
+                          ownerId: userId,
+                        },
+                      ],
+                    },
+                  },
+                },
+              },
+            },
+          },
+          orderBy: [{ ownerId: 'desc' }, { createdAt: 'desc' }],
+        });
+      
+        return collections.map((collection) => ({
+          ...collection,
+          type: collection.ownerId === null ? 'SYSTEM' : 'USER',
+          wordsCount: collection._count.words,
+          _count: undefined,
+        }));
+      }
   
     // Просмотр подборки и её содержимого
     async findOne(userId: number, collectionId: number) {
@@ -44,8 +62,20 @@ import {
         include: {
           words: {
             where: {
-              meaning: { deletedAt: null },
-            },
+                meaning: {
+                  deletedAt: null,
+                  OR: [
+                    {
+                      ownerId: null,
+                      isPublished: true,
+                      word: { source: 'CATALOG', ownerId: null },
+                    },
+                    {
+                      ownerId: userId,
+                    },
+                  ],
+                },
+              },
             include: {
               meaning: {
                 include: {
@@ -155,19 +185,21 @@ import {
           OR: isSystem
             ? [
                 {
-                  ownerId: null,
-                  word: { source: 'CATALOG', ownerId: null },
+                    ownerId: null,
+                    isPublished: true,
+                    word: { source: 'CATALOG', ownerId: null },
                 },
-              ]
+                ]
             : [
                 {
-                  ownerId: null,
-                  word: { source: 'CATALOG', ownerId: null },
+                    ownerId: null,
+                    isPublished: true,
+                    word: { source: 'CATALOG', ownerId: null },
                 },
                 {
-                  ownerId: userId,
+                    ownerId: userId,
                 },
-              ],
+                ],
         },
         select: { id: true },
       });
@@ -257,6 +289,7 @@ import {
                 select: {
                   id: true,
                   ownerId: true,
+                  isPublished: true,
                   word: {
                     select: {
                       source: true,
@@ -275,20 +308,17 @@ import {
       }
   
       const eligibleMeanings = collection.words.filter(({ meaning }) => {
+        const isPublishedCatalogMeaning =
+          meaning.ownerId === null &&
+          meaning.isPublished &&
+          meaning.word.source === 'CATALOG' &&
+          meaning.word.ownerId === null;
+      
         if (collection.ownerId === null) {
-          return (
-            meaning.ownerId === null &&
-            meaning.word.source === 'CATALOG' &&
-            meaning.word.ownerId === null
-          );
+          return isPublishedCatalogMeaning;
         }
-  
-        return (
-          (meaning.ownerId === null &&
-            meaning.word.source === 'CATALOG' &&
-            meaning.word.ownerId === null) ||
-          meaning.ownerId === userId
-        );
+      
+        return isPublishedCatalogMeaning || meaning.ownerId === userId;
       });
   
       let added = 0;

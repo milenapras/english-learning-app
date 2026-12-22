@@ -12,6 +12,13 @@ enum WordSource {
   USER
 }
 
+enum WordEntryType {
+  WORD
+  PHRASAL_VERB
+  IDIOM
+  FIXED_EXPRESSION
+}
+
 enum PartOfSpeech {
   NOUN
   VERB
@@ -38,6 +45,25 @@ enum EnglishLevel {
 enum StudySessionStatus {
   IN_PROGRESS
   COMPLETED
+}
+
+enum UsageLabelType {
+  DOMAIN
+  REGISTER
+  REGION
+  FREQUENCY
+}
+
+enum WordFormType {
+  SPELLING_VARIANT
+  INFLECTION
+}
+
+enum EnglishVariant {
+  GENERAL
+  US
+  UK
+  AU
 }
 
 model User {
@@ -74,18 +100,23 @@ model RefreshToken {
 }
 
 model Word {
-  id        Int        @id @default(autoincrement())
+  id        Int           @id @default(autoincrement())
   english   String
-  source    WordSource @default(CATALOG)
+  entryType WordEntryType @default(WORD)
+  source    WordSource    @default(CATALOG)
   ownerId   Int?
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
 
   owner    User?         @relation("UserCreatedWords", fields: [ownerId], references: [id], onDelete: Restrict)
   meanings WordMeaning[]
+  forms    WordForm[]
+
+  sources WordSourceAttribution[]
 
   @@index([english])
   @@index([source, ownerId])
+  @@index([entryType])
 }
 
 model WordMeaning {
@@ -98,6 +129,7 @@ model WordMeaning {
   audioUrl      String?
   definition    String?
   imageUrl      String?
+  isPublished Boolean @default(true)
   deletedAt     DateTime?
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
@@ -111,6 +143,9 @@ model WordMeaning {
   sessionOptions   StudySessionOption[]   @relation("OptionMeaning")
   userProgress     UserWordProgress[]
   collectionLinks  CollectionWord[]
+
+  usageLabels MeaningUsageLabel[]
+  sources     MeaningSourceAttribution[]
 
   @@index([wordId, ownerId])
   @@index([ownerId])
@@ -127,6 +162,8 @@ model WordTranslation {
   meaning        WordMeaning          @relation(fields: [meaningId], references: [id], onDelete: Cascade)
   sessionOptions StudySessionOption[]
 
+  sources TranslationSourceAttribution[]
+
   @@unique([meaningId, translationRu])
   @@index([meaningId])
 }
@@ -141,7 +178,130 @@ model WordExample {
 
   meaning WordMeaning @relation(fields: [meaningId], references: [id], onDelete: Cascade)
 
+  sources ExampleSourceAttribution[]
+
   @@index([meaningId, sortOrder])
+}
+
+model UsageLabel {
+  id     Int            @id @default(autoincrement())
+  code   String         @unique
+  nameRu String
+  type   UsageLabelType
+
+  meanings MeaningUsageLabel[]
+
+  @@index([type])
+}
+
+model MeaningUsageLabel {
+  meaningId Int
+  labelId   Int
+
+  meaning WordMeaning @relation(fields: [meaningId], references: [id], onDelete: Cascade)
+  label   UsageLabel  @relation(fields: [labelId], references: [id], onDelete: Cascade)
+
+  @@id([meaningId, labelId])
+  @@index([labelId])
+}
+
+model WordForm {
+  id        Int            @id @default(autoincrement())
+  wordId    Int
+  form      String
+  type      WordFormType
+  variant   EnglishVariant @default(GENERAL)
+  createdAt DateTime       @default(now())
+
+  word Word @relation(fields: [wordId], references: [id], onDelete: Cascade)
+
+  @@unique([wordId, form, type, variant])
+  @@index([form])
+  @@index([variant])
+}
+
+model DictionarySource {
+  id              Int      @id @default(autoincrement())
+  name            String   @unique
+  websiteUrl      String?
+  licenseName     String?
+  licenseUrl      String?
+  attributionText String?
+  version         String?
+  createdAt       DateTime @default(now())
+
+  words        WordSourceAttribution[]
+  meanings     MeaningSourceAttribution[]
+  translations TranslationSourceAttribution[]
+  examples     ExampleSourceAttribution[]
+}
+
+model WordSourceAttribution {
+  id              Int     @id @default(autoincrement())
+  wordId          Int
+  sourceId        Int
+  externalId      String?
+  sourceUrl       String?
+  licenseName     String?
+  attributionText String?
+
+  word   Word             @relation(fields: [wordId], references: [id], onDelete: Cascade)
+  source DictionarySource @relation(fields: [sourceId], references: [id], onDelete: Restrict)
+
+  @@index([wordId])
+  @@index([sourceId])
+  @@index([sourceId, externalId])
+}
+
+model MeaningSourceAttribution {
+  id              Int     @id @default(autoincrement())
+  meaningId       Int
+  sourceId        Int
+  externalId      String?
+  sourceUrl       String?
+  licenseName     String?
+  attributionText String?
+
+  meaning WordMeaning      @relation(fields: [meaningId], references: [id], onDelete: Cascade)
+  source  DictionarySource @relation(fields: [sourceId], references: [id], onDelete: Restrict)
+
+  @@index([meaningId])
+  @@index([sourceId])
+  @@index([sourceId, externalId])
+}
+
+model TranslationSourceAttribution {
+  id              Int     @id @default(autoincrement())
+  translationId   Int
+  sourceId        Int
+  externalId      String?
+  sourceUrl       String?
+  licenseName     String?
+  attributionText String?
+
+  translation WordTranslation  @relation(fields: [translationId], references: [id], onDelete: Cascade)
+  source      DictionarySource @relation(fields: [sourceId], references: [id], onDelete: Restrict)
+
+  @@index([translationId])
+  @@index([sourceId])
+  @@index([sourceId, externalId])
+}
+
+model ExampleSourceAttribution {
+  id              Int     @id @default(autoincrement())
+  exampleId       Int
+  sourceId        Int
+  externalId      String?
+  sourceUrl       String?
+  licenseName     String?
+  attributionText String?
+
+  example WordExample      @relation(fields: [exampleId], references: [id], onDelete: Cascade)
+  source  DictionarySource @relation(fields: [sourceId], references: [id], onDelete: Restrict)
+
+  @@index([exampleId])
+  @@index([sourceId])
+  @@index([sourceId, externalId])
 }
 
 model UserStudyWord {
@@ -259,7 +419,7 @@ model WordCollection {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  owner User?             @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  owner User?            @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   words CollectionWord[]
 
   @@index([ownerId, createdAt])
@@ -278,4 +438,3 @@ model CollectionWord {
   @@unique([collectionId, sortOrder])
   @@index([meaningId])
 }
-

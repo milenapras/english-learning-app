@@ -1,0 +1,2137 @@
+{
+  "batchId": "batch-001",
+  "version": 2,
+  "languagePair": "en-ru",
+  "words": [
+    {
+      "id": "be",
+      "english": "be",
+      "entryType": "WORD",
+      "meanings": [
+        {
+          "id": "be_verb_01",
+          "partOfSpeech": "VERB",
+          "cefrLevel": "A1",
+          "pronunciation": "/biː",
+          "definition": "Used to say that someone or something exists, is in a place, or has a particular quality or identity.",
+          "translations": [
+            "быть",
+            "являться",
+            "находиться"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "I want to be a doctor.",
+              "sentenceRu": "Я хочу быть врачом."
+            },
+            {
+              "sentenceEn": "The keys are on the table.",
+              "sentenceRu": "Ключи на столе."
+            },
+            {
+              "sentenceEn": "I'm tired after work.",
+              "sentenceRu": "Я устала после работы."
+            },
+            {
+              "sentenceEn": "The room is very quiet.",
+              "sentenceRu": "В комнате очень тихо."
+            }
+          ]
+        },
+        {
+          "id": "be_verb_02",
+          "partOfSpeech": "VERB",
+          "cefrLevel": "A1",
+          "pronunciation": "/biː/",
+          "definition": "To happen or take place at a particular time or in a particular place.",
+          "translations": [
+            "происходить",
+            "состояться"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "The meeting will be at ten.",
+              "sentenceRu": "Встреча состоится в десять."
+            },
+            {
+              "sentenceEn": "The concert was in the city centre.",
+              "sentenceRu": "Концерт проходил в центре города."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "have",
+      "english": "have",
+      "entryType": "WORD",
+      "meanings": [
+        {
+          "id": "have_verb_01",
+          "partOfSpeech": "VERB",
+          "cefrLevel": "A1",
+          "pronunciation": "/hæv",
+          "definition": "To own, possess, or hold something.",
+          "translations": [
+            "иметь",
+            "обладать"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "Do you have a car?",
+              "sentenceRu": "У тебя есть машина?"
+            },
+            {
+              "sentenceEn": "She has two brothers.",
+              "sentenceRu": "У неё два брата."
+            }
+          ]
+        },
+        {
+          "id": "have_verb_02",
+          "partOfSpeech": "VERB",
+          "cefrLevel": "A1",
+          "pronunciation": "/hæv/",
+          "definition": "To experience, do, or take part in something, or to have a condition, illness, or problem.",
+          "translations": [
+            "иметь",
+            "проводить",
+            "испытывать",
+            "страдать от"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "We had a great time at the party.",
+              "sentenceRu": "Мы отлично провели время на вечеринке."
+            },
+            {
+              "sentenceEn": "Let's have lunch together.",
+              "sentenceRu": "Давай вместе пообедаем."
+            },
+            {
+              "sentenceEn": "I have a headache.",
+              "sentenceRu": "У меня болит голова."
+            },
+            {
+              "sentenceEn": "She's having trouble sleeping.",
+              "sentenceRu": "У неё проблемы со сном."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "do",
+      "english": "do",
+      "entryType": "WORD",
+      "meanings": [
+        {
+          "id": "do_verb_01",
+          "partOfSpeech": "VERB",
+          "cefrLevel": "A1",
+          "pronunciation": "/duː",
+          "definition": "To perform an action, activity, or task.",
+          "translations": [
+            "делать",
+            "выполнять"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "I have to do my homework.",
+              "sentenceRu": "Мне нужно сделать домашнее задание."
+            },
+            {
+              "sentenceEn": "What are you doing today?",
+              "sentenceRu": "Что ты сегодня делаешь?"
+            }
+          ]
+        },
+        {
+          "id": "do_verb_02",
+          "partOfSpeech": "VERB",
+          "cefrLevel": "A1",
+          "pronunciation": "/duː/",
+          "definition": "To be suitable or sufficient for a particular purpose.",
+          "translations": [
+            "подходить",
+            "годиться",
+            "быть достаточным"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "This room will do for one night.",
+              "sentenceRu": "Эта комната подойдёт на одну ночь."
+            },
+            {
+              "sentenceEn": "A short answer will do.",
+              "sentenceRu": "Краткого ответа будет достаточно."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "make",
+      "english": "make",
+      "entryType": "WORD",
+      "meanings": [
+        {
+          "id": "make_verb_01",
+          "partOfSpeech": "VERB",
+          "cefrLevel": "A1",
+          "pronunciation": "/meɪk",
+          "definition": "To create, produce, or prepare something.",
+          "translations": [
+            "делать",
+            "создавать",
+            "готовить"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "Let’s make dinner together.",
+              "sentenceRu": "Давай приготовим ужин вместе."
+            },
+            {
+              "sentenceEn": "She made a shopping list.",
+              "sentenceRu": "Она составила список покупок."
+            }
+          ]
+        },
+        {
+          "id": "make_verb_02",
+          "partOfSpeech": "VERB",
+          "cefrLevel": "A2",
+          "pronunciation": "/meɪk/",
+          "definition": "To cause someone or something to have a particular quality or feeling.",
+          "translations": [
+            "заставлять",
+            "делать так, чтобы"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "That song makes me happy.",
+              "sentenceRu": "Эта песня делает меня счастливой."
+            },
+            {
+              "sentenceEn": "The news made him angry.",
+              "sentenceRu": "Эта новость разозлила его."
+            }
+          ]
+        },
+        {
+          "id": "make_verb_03",
+          "partOfSpeech": "VERB",
+          "cefrLevel": "B1",
+          "pronunciation": "/meɪk/",
+          "definition": "To earn or gain money, or achieve a particular amount or result.",
+          "translations": [
+            "зарабатывать",
+            "получать",
+            "достигать"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "She makes good money as a designer.",
+              "sentenceRu": "Она хорошо зарабатывает как дизайнер."
+            },
+            {
+              "sentenceEn": "We made a profit last year.",
+              "sentenceRu": "В прошлом году мы получили прибыль."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "get",
+      "english": "get",
+      "entryType": "WORD",
+      "meanings": [
+        {
+          "id": "get_verb_01",
+          "partOfSpeech": "VERB",
+          "cefrLevel": "A1",
+          "pronunciation": "/ɡet",
+          "definition": "To receive or obtain something.",
+          "translations": [
+            "получать",
+            "доставать",
+            "приобретать"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "I got an email from my teacher.",
+              "sentenceRu": "Я получила письмо от преподавателя."
+            },
+            {
+              "sentenceEn": "Where can I get a ticket?",
+              "sentenceRu": "Где можно купить билет?"
+            }
+          ]
+        },
+        {
+          "id": "get_verb_02",
+          "partOfSpeech": "VERB",
+          "cefrLevel": "A1",
+          "pronunciation": "/ɡet/",
+          "definition": "To become or start to be in a particular state or condition.",
+          "translations": [
+            "становиться",
+            "делаться"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "It's getting cold outside.",
+              "sentenceRu": "На улице становится холодно."
+            },
+            {
+              "sentenceEn": "I'm getting tired.",
+              "sentenceRu": "Я устаю."
+            }
+          ]
+        },
+        {
+          "id": "get_verb_03",
+          "partOfSpeech": "VERB",
+          "cefrLevel": "A2",
+          "pronunciation": "/ɡet/",
+          "definition": "To arrive at a place.",
+          "translations": [
+            "добираться",
+            "прибывать"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "What time did you get home?",
+              "sentenceRu": "Во сколько ты добралась домой?"
+            },
+            {
+              "sentenceEn": "We got to the airport early.",
+              "sentenceRu": "Мы рано добрались до аэропорта."
+            }
+          ]
+        },
+        {
+          "id": "get_verb_04",
+          "partOfSpeech": "VERB",
+          "cefrLevel": "B1",
+          "pronunciation": "/ɡet/",
+          "definition": "To understand something, especially an idea, joke, or message.",
+          "translations": [
+            "понимать",
+            "улавливать"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "I don't get this question.",
+              "sentenceRu": "Я не понимаю этот вопрос."
+            },
+            {
+              "sentenceEn": "Did you get the joke?",
+              "sentenceRu": "Ты понял шутку?"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "go",
+      "english": "go",
+      "entryType": "WORD",
+      "meanings": [
+        {
+          "id": "go_verb_01",
+          "partOfSpeech": "VERB",
+          "cefrLevel": "A1",
+          "pronunciation": "/ɡəʊ",
+          "definition": "To move or travel from one place to another, including leaving a place or setting off.",
+          "translations": [
+            "идти",
+            "ехать",
+            "уходить",
+            "уезжать",
+            "отправляться"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "We go to university by bus.",
+              "sentenceRu": "Мы ездим в университет на автобусе."
+            },
+            {
+              "sentenceEn": "Are you going home now?",
+              "sentenceRu": "Ты сейчас идёшь домой?"
+            },
+            {
+              "sentenceEn": "It's late, so I should go.",
+              "sentenceRu": "Уже поздно, поэтому мне пора идти."
+            },
+            {
+              "sentenceEn": "We went home after the film.",
+              "sentenceRu": "После фильма мы пошли домой."
+            }
+          ]
+        },
+        {
+          "id": "go_verb_03",
+          "partOfSpeech": "VERB",
+          "cefrLevel": "A2",
+          "pronunciation": "/ɡəʊ/",
+          "definition": "To attend or visit a place regularly or for a particular purpose.",
+          "translations": [
+            "ходить",
+            "посещать"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "My sister goes to school nearby.",
+              "sentenceRu": "Моя сестра ходит в школу неподалёку."
+            },
+            {
+              "sentenceEn": "I go to the gym twice a week.",
+              "sentenceRu": "Я хожу в спортзал два раза в неделю."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "come",
+      "english": "come",
+      "entryType": "WORD",
+      "meanings": [
+        {
+          "id": "come_verb_01",
+          "partOfSpeech": "VERB",
+          "cefrLevel": "A1",
+          "pronunciation": "/kʌm",
+          "definition": "To move towards a person or place.",
+          "translations": [
+            "приходить",
+            "приезжать"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "Can you come here for a minute?",
+              "sentenceRu": "Можешь подойти сюда на минуту?"
+            },
+            {
+              "sentenceEn": "My friends are coming tomorrow.",
+              "sentenceRu": "Мои друзья приезжают завтра."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "take",
+      "english": "take",
+      "entryType": "WORD",
+      "meanings": [
+        {
+          "id": "take_verb_01",
+          "partOfSpeech": "VERB",
+          "cefrLevel": "A1",
+          "pronunciation": "/teɪk",
+          "definition": "To carry or move something with you.",
+          "translations": [
+            "брать",
+            "забирать"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "Take an umbrella with you.",
+              "sentenceRu": "Возьми с собой зонт."
+            },
+            {
+              "sentenceEn": "I’ll take my laptop to class.",
+              "sentenceRu": "Я возьму ноутбук на занятие."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "give",
+      "english": "give",
+      "entryType": "WORD",
+      "meanings": [
+        {
+          "id": "give_verb_01",
+          "partOfSpeech": "VERB",
+          "cefrLevel": "A1",
+          "pronunciation": "/ɡɪv",
+          "definition": "To let someone have something.",
+          "translations": [
+            "давать",
+            "передавать"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "Could you give me your number?",
+              "sentenceRu": "Не мог бы ты дать мне свой номер?"
+            },
+            {
+              "sentenceEn": "He gave her a present.",
+              "sentenceRu": "Он подарил ей подарок."
+            }
+          ]
+        },
+        {
+          "id": "give_verb_02",
+          "partOfSpeech": "VERB",
+          "cefrLevel": "A2",
+          "pronunciation": "/ɡɪv/",
+          "definition": "To provide someone with information, advice, or an opportunity.",
+          "translations": [
+            "предоставлять",
+            "давать"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "Can you give me some advice?",
+              "sentenceRu": "Можешь дать мне совет?"
+            },
+            {
+              "sentenceEn": "The teacher gave us more time.",
+              "sentenceRu": "Преподаватель дал нам больше времени."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "know",
+      "english": "know",
+      "entryType": "WORD",
+      "meanings": [
+        {
+          "id": "know_verb_01",
+          "partOfSpeech": "VERB",
+          "cefrLevel": "A1",
+          "pronunciation": "/nəʊ",
+          "definition": "To have information, facts, or understanding about something.",
+          "translations": [
+            "знать",
+            "иметь представление о"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "Do you know the answer?",
+              "sentenceRu": "Ты знаешь ответ?"
+            },
+            {
+              "sentenceEn": "I know that the meeting starts at nine.",
+              "sentenceRu": "Я знаю, что встреча начинается в девять."
+            }
+          ]
+        },
+        {
+          "id": "know_verb_02",
+          "partOfSpeech": "VERB",
+          "cefrLevel": "A2",
+          "pronunciation": "/nəʊ/",
+          "definition": "To be acquainted or familiar with a person, place, or thing.",
+          "translations": [
+            "знать",
+            "быть знакомым с"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "Do you know this song?",
+              "sentenceRu": "Ты знаешь эту песню?"
+            },
+            {
+              "sentenceEn": "I know this area quite well.",
+              "sentenceRu": "Я довольно хорошо знаю этот район."
+            },
+            {
+              "sentenceEn": "I know her from university.",
+              "sentenceRu": "Я знаю её по университету."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "think",
+      "english": "think",
+      "entryType": "WORD",
+      "meanings": [
+        {
+          "id": "think_verb_01",
+          "partOfSpeech": "VERB",
+          "cefrLevel": "A1",
+          "pronunciation": "/θɪŋk",
+          "definition": "To use your mind to consider something or form an opinion.",
+          "translations": [
+            "думать",
+            "считать",
+            "размышлять"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "I think this is a good idea.",
+              "sentenceRu": "Я думаю, это хорошая идея."
+            },
+            {
+              "sentenceEn": "Let me think about it.",
+              "sentenceRu": "Дай мне подумать об этом."
+            }
+          ]
+        },
+        {
+          "id": "think_verb_02",
+          "partOfSpeech": "VERB",
+          "cefrLevel": "A2",
+          "pronunciation": "/θɪŋk/",
+          "definition": "To have a particular opinion or belief about someone or something.",
+          "translations": [
+            "считать",
+            "полагать"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "I think you're right.",
+              "sentenceRu": "Я считаю, что ты прав."
+            },
+            {
+              "sentenceEn": "What do you think of the new teacher?",
+              "sentenceRu": "Что ты думаешь о новом преподавателе?"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "want",
+      "english": "want",
+      "entryType": "WORD",
+      "meanings": [
+        {
+          "id": "want_verb_01",
+          "partOfSpeech": "VERB",
+          "cefrLevel": "A1",
+          "pronunciation": "/wɒnt",
+          "definition": "To feel a desire to have or do something.",
+          "translations": [
+            "хотеть",
+            "желать"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "I want to improve my English.",
+              "sentenceRu": "Я хочу улучшить свой английский."
+            },
+            {
+              "sentenceEn": "Do you want some coffee?",
+              "sentenceRu": "Хочешь кофе?"
+            }
+          ]
+        },
+        {
+          "id": "want_verb_02",
+          "partOfSpeech": "VERB",
+          "cefrLevel": "A2",
+          "pronunciation": "/wɒnt/",
+          "definition": "To wish or expect someone to do something.",
+          "translations": [
+            "хотеть, чтобы"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "I want you to be honest with me.",
+              "sentenceRu": "Я хочу, чтобы ты был со мной честен."
+            },
+            {
+              "sentenceEn": "They want us to arrive early.",
+              "sentenceRu": "Они хотят, чтобы мы приехали рано."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "need",
+      "english": "need",
+      "entryType": "WORD",
+      "meanings": [
+        {
+          "id": "need_verb_01",
+          "partOfSpeech": "VERB",
+          "cefrLevel": "A1",
+          "pronunciation": "/niːd",
+          "definition": "To require something or feel that it is necessary to have or do something.",
+          "translations": [
+            "нуждаться",
+            "требоваться",
+            "нужно"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "I need more time.",
+              "sentenceRu": "Мне нужно больше времени."
+            },
+            {
+              "sentenceEn": "You don’t need to bring anything.",
+              "sentenceRu": "Тебе не нужно ничего приносить."
+            },
+            {
+              "sentenceEn": "You need to show your passport.",
+              "sentenceRu": "Тебе нужно предъявить паспорт."
+            },
+            {
+              "sentenceEn": "Plants need water to grow.",
+              "sentenceRu": "Растениям нужна вода, чтобы расти."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "use",
+      "english": "use",
+      "entryType": "WORD",
+      "meanings": [
+        {
+          "id": "use_verb_01",
+          "partOfSpeech": "VERB",
+          "cefrLevel": "A1",
+          "pronunciation": "/juːz",
+          "definition": "To do something with a tool or object for a purpose.",
+          "translations": [
+            "использовать",
+            "пользоваться"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "Can I use your computer?",
+              "sentenceRu": "Можно воспользоваться твоим компьютером?"
+            },
+            {
+              "sentenceEn": "We use this app to learn words.",
+              "sentenceRu": "Мы используем это приложение, чтобы учить слова."
+            }
+          ]
+        },
+        {
+          "id": "use_verb_02",
+          "partOfSpeech": "VERB",
+          "cefrLevel": "B1",
+          "pronunciation": "/juːz/",
+          "definition": "To take advantage of a person or situation, sometimes unfairly.",
+          "translations": [
+            "использовать",
+            "пользоваться (кем-либо)"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "He used my idea without asking.",
+              "sentenceRu": "Он использовал мою идею, не спросив разрешения."
+            },
+            {
+              "sentenceEn": "Don't let people use you.",
+              "sentenceRu": "Не позволяй людям пользоваться тобой."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "work",
+      "english": "work",
+      "entryType": "WORD",
+      "meanings": [
+        {
+          "id": "work_noun_01",
+          "partOfSpeech": "NOUN",
+          "cefrLevel": "A1",
+          "pronunciation": "/wɜːk",
+          "definition": "An activity that you do regularly to earn money or achieve a result.",
+          "translations": [
+            "работа",
+            "труд"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "I have a lot of work today.",
+              "sentenceRu": "Сегодня у меня много работы."
+            },
+            {
+              "sentenceEn": "She starts work at nine.",
+              "sentenceRu": "Она начинает работать в девять."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "time",
+      "english": "time",
+      "entryType": "WORD",
+      "meanings": [
+        {
+          "id": "time_noun_01",
+          "partOfSpeech": "NOUN",
+          "cefrLevel": "A1",
+          "pronunciation": "/taɪm",
+          "definition": "What is measured in minutes, hours, days, and years.",
+          "translations": [
+            "время"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "What time does the train leave?",
+              "sentenceRu": "Во сколько отправляется поезд?"
+            },
+            {
+              "sentenceEn": "I don’t have enough time today.",
+              "sentenceRu": "Сегодня у меня недостаточно времени."
+            }
+          ]
+        },
+        {
+          "id": "time_noun_02",
+          "partOfSpeech": "NOUN",
+          "cefrLevel": "A2",
+          "pronunciation": "/taɪm/",
+          "definition": "A period or occasion when something happens or is done.",
+          "translations": [
+            "раз",
+            "случай",
+            "период"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "This is the first time I've been here.",
+              "sentenceRu": "Я здесь впервые."
+            },
+            {
+              "sentenceEn": "We had a wonderful time together.",
+              "sentenceRu": "Мы прекрасно провели время вместе."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "way",
+      "english": "way",
+      "entryType": "WORD",
+      "meanings": [
+        {
+          "id": "way_noun_01",
+          "partOfSpeech": "NOUN",
+          "cefrLevel": "A1",
+          "pronunciation": "/weɪ",
+          "definition": "A method or manner of doing something.",
+          "translations": [
+            "способ",
+            "метод",
+            "образ действий"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "What is the best way to learn?",
+              "sentenceRu": "Как лучше всего учиться?"
+            },
+            {
+              "sentenceEn": "There is no easy way to solve this problem.",
+              "sentenceRu": "Нет простого способа решить эту проблему."
+            }
+          ]
+        },
+        {
+          "id": "way_noun_02",
+          "partOfSpeech": "NOUN",
+          "cefrLevel": "A2",
+          "pronunciation": "/weɪ/",
+          "definition": "A route or direction that someone or something follows, or the path to a place.",
+          "translations": [
+            "путь",
+            "дорога",
+            "направление"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "Which way is the city centre?",
+              "sentenceRu": "В какой стороне центр города?"
+            },
+            {
+              "sentenceEn": "We lost our way in the forest.",
+              "sentenceRu": "Мы заблудились в лесу."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thing",
+      "english": "thing",
+      "entryType": "WORD",
+      "meanings": [
+        {
+          "id": "thing_noun_01",
+          "partOfSpeech": "NOUN",
+          "cefrLevel": "A1",
+          "pronunciation": "/θɪŋ",
+          "definition": "An object, idea, event, or matter.",
+          "translations": [
+            "вещь",
+            "предмет",
+            "дело"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "The most important thing is to stay calm.",
+              "sentenceRu": "Самое главное — сохранять спокойствие."
+            },
+            {
+              "sentenceEn": "I need to buy a few things.",
+              "sentenceRu": "Мне нужно купить несколько вещей."
+            }
+          ]
+        },
+        {
+          "id": "thing_noun_02",
+          "partOfSpeech": "NOUN",
+          "cefrLevel": "A2",
+          "pronunciation": "/θɪŋ/",
+          "definition": "A fact, situation, or matter that is being discussed.",
+          "translations": [
+            "дело",
+            "момент",
+            "обстоятельство"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "The thing is, I don't have enough time.",
+              "sentenceRu": "Дело в том, что у меня недостаточно времени."
+            },
+            {
+              "sentenceEn": "One thing is certain: we must act now.",
+              "sentenceRu": "Одно ясно: мы должны действовать сейчас."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "people",
+      "english": "people",
+      "entryType": "WORD",
+      "meanings": [
+        {
+          "id": "people_noun_01",
+          "partOfSpeech": "NOUN",
+          "cefrLevel": "A1",
+          "pronunciation": "/ˈpiːpl",
+          "definition": "Human beings considered as a group.",
+          "translations": [
+            "люди",
+            "народ"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "There were many people at the concert.",
+              "sentenceRu": "На концерте было много людей."
+            },
+            {
+              "sentenceEn": "People learn in different ways.",
+              "sentenceRu": "Люди учатся по-разному."
+            }
+          ]
+        },
+        {
+          "id": "people_noun_02",
+          "partOfSpeech": "NOUN",
+          "cefrLevel": "B1",
+          "pronunciation": "/ˈpiːpl/",
+          "definition": "The members of a particular nation, community, or group.",
+          "translations": [
+            "народ",
+            "население",
+            "люди"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "The people of this region have a rich history.",
+              "sentenceRu": "У народа этого региона богатая история."
+            },
+            {
+              "sentenceEn": "The local people were very friendly.",
+              "sentenceRu": "Местные жители были очень дружелюбны."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "place",
+      "english": "place",
+      "entryType": "WORD",
+      "meanings": [
+        {
+          "id": "place_noun_01",
+          "partOfSpeech": "NOUN",
+          "cefrLevel": "A1",
+          "pronunciation": "/pleɪs",
+          "definition": "A particular area, building, or position.",
+          "translations": [
+            "место"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "This is a quiet place to study.",
+              "sentenceRu": "Это тихое место для учёбы."
+            },
+            {
+              "sentenceEn": "Have you found a place to stay?",
+              "sentenceRu": "Ты нашёл место, где остановиться?"
+            }
+          ]
+        },
+        {
+          "id": "place_verb_01",
+          "partOfSpeech": "VERB",
+          "cefrLevel": "B1",
+          "pronunciation": "/pleɪs/",
+          "definition": "To put something in a particular position or location.",
+          "translations": [
+            "класть",
+            "помещать",
+            "размещать"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "Please place your bag under the seat.",
+              "sentenceRu": "Пожалуйста, положите сумку под сиденье."
+            },
+            {
+              "sentenceEn": "She placed the documents on the desk.",
+              "sentenceRu": "Она положила документы на стол."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "important",
+      "english": "important",
+      "entryType": "WORD",
+      "meanings": [
+        {
+          "id": "important_adjective_01",
+          "partOfSpeech": "ADJECTIVE",
+          "cefrLevel": "A2",
+          "pronunciation": "/ɪmˈpɔːtənt",
+          "definition": "Having great meaning, value, or influence.",
+          "translations": [
+            "важный",
+            "значимый"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "It is important to get enough sleep.",
+              "sentenceRu": "Важно высыпаться."
+            },
+            {
+              "sentenceEn": "This is an important decision.",
+              "sentenceRu": "Это важное решение."
+            }
+          ]
+        },
+        {
+          "id": "important_adj_02",
+          "partOfSpeech": "ADJECTIVE",
+          "cefrLevel": "B1",
+          "pronunciation": "/ɪmˈpɔːtənt/",
+          "definition": "Having a high position or great influence.",
+          "translations": [
+            "влиятельный",
+            "высокопоставленный"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "She met several important people at the conference.",
+              "sentenceRu": "На конференции она встретилась с несколькими влиятельными людьми."
+            },
+            {
+              "sentenceEn": "He holds an important position in the company.",
+              "sentenceRu": "Он занимает высокую должность в компании."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "different",
+      "english": "different",
+      "entryType": "WORD",
+      "meanings": [
+        {
+          "id": "different_adjective_01",
+          "partOfSpeech": "ADJECTIVE",
+          "cefrLevel": "A1",
+          "pronunciation": "/ˈdɪfrənt",
+          "definition": "Not the same as another person or thing.",
+          "translations": [
+            "другой",
+            "разный",
+            "отличающийся"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "We have different opinions.",
+              "sentenceRu": "У нас разные мнения."
+            },
+            {
+              "sentenceEn": "This version is different from the original.",
+              "sentenceRu": "Эта версия отличается от оригинала."
+            }
+          ]
+        },
+        {
+          "id": "different_adj_02",
+          "partOfSpeech": "ADJECTIVE",
+          "cefrLevel": "A2",
+          "pronunciation": "/ˈdɪfrənt/",
+          "definition": "Unusual or not typical.",
+          "translations": [
+            "необычный",
+            "не такой, как обычно"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "Something different happened today.",
+              "sentenceRu": "Сегодня произошло кое-что необычное."
+            },
+            {
+              "sentenceEn": "I'd like to try something different.",
+              "sentenceRu": "Я бы хотела попробовать что-нибудь другое."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "possible",
+      "english": "possible",
+      "entryType": "WORD",
+      "meanings": [
+        {
+          "id": "possible_adjective_01",
+          "partOfSpeech": "ADJECTIVE",
+          "cefrLevel": "A2",
+          "pronunciation": "/ˈpɒsəbl",
+          "definition": "Able to happen or be done.",
+          "translations": [
+            "возможный"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "Is it possible to change the date?",
+              "sentenceRu": "Можно ли изменить дату?"
+            },
+            {
+              "sentenceEn": "We will do everything possible to help.",
+              "sentenceRu": "Мы сделаем всё возможное, чтобы помочь."
+            }
+          ]
+        },
+        {
+          "id": "possible_adj_02",
+          "partOfSpeech": "ADJECTIVE",
+          "cefrLevel": "B1",
+          "pronunciation": "/ˈpɒsəbl/",
+          "definition": "That may be true, although it is not certain.",
+          "translations": [
+            "возможно",
+            "вероятный"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "It's possible that we misunderstood the instructions.",
+              "sentenceRu": "Возможно, мы неправильно поняли инструкции."
+            },
+            {
+              "sentenceEn": "One possible explanation is a technical error.",
+              "sentenceRu": "Одно из возможных объяснений — техническая ошибка."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "available",
+      "english": "available",
+      "entryType": "WORD",
+      "meanings": [
+        {
+          "id": "available_adjective_01",
+          "partOfSpeech": "ADJECTIVE",
+          "cefrLevel": "B1",
+          "pronunciation": "/əˈveɪləbl",
+          "definition": "Able to be obtained, used, reached, or free for someone to use.",
+          "translations": [
+            "доступный",
+            "имеющийся в наличии",
+            "свободный"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "Is this room available tonight?",
+              "sentenceRu": "Этот номер свободен сегодня вечером?"
+            },
+            {
+              "sentenceEn": "The information is available online.",
+              "sentenceRu": "Эта информация доступна в интернете."
+            },
+            {
+              "sentenceEn": "Tickets are available online.",
+              "sentenceRu": "Билеты можно купить онлайн."
+            },
+            {
+              "sentenceEn": "This product is not available in our store.",
+              "sentenceRu": "Этого товара нет в нашем магазине."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sure",
+      "english": "sure",
+      "entryType": "WORD",
+      "meanings": [
+        {
+          "id": "sure_adjective_01",
+          "partOfSpeech": "ADJECTIVE",
+          "cefrLevel": "A2",
+          "pronunciation": "/ʃɔː",
+          "definition": "Certain that something is true or will happen, or confident that someone or something can be relied on.",
+          "translations": [
+            "уверенный",
+            "убеждённый",
+            "уверенный в надёжности"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "Are you sure about the address?",
+              "sentenceRu": "Ты уверен насчёт адреса?"
+            },
+            {
+              "sentenceEn": "I’m not sure what she means.",
+              "sentenceRu": "Я не уверена, что она имеет в виду."
+            },
+            {
+              "sentenceEn": "You can be sure of her support.",
+              "sentenceRu": "Ты можешь рассчитывать на её поддержку."
+            },
+            {
+              "sentenceEn": "I'm sure he will keep his promise.",
+              "sentenceRu": "Я уверена, что он сдержит обещание."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ready",
+      "english": "ready",
+      "entryType": "WORD",
+      "meanings": [
+        {
+          "id": "ready_adjective_01",
+          "partOfSpeech": "ADJECTIVE",
+          "cefrLevel": "A1",
+          "pronunciation": "/ˈredi",
+          "definition": "Prepared or willing to do something, or in a suitable condition for it.",
+          "translations": [
+            "готовый",
+            "подготовленный",
+            "согласный"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "Are you ready to leave?",
+              "sentenceRu": "Ты готов уходить?"
+            },
+            {
+              "sentenceEn": "Dinner will be ready soon.",
+              "sentenceRu": "Ужин скоро будет готов."
+            },
+            {
+              "sentenceEn": "I'm always ready to help.",
+              "sentenceRu": "Я всегда готова помочь."
+            },
+            {
+              "sentenceEn": "They are ready to accept the offer.",
+              "sentenceRu": "Они готовы принять предложение."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "early",
+      "english": "early",
+      "entryType": "WORD",
+      "meanings": [
+        {
+          "id": "early_adverb_01",
+          "partOfSpeech": "ADVERB",
+          "cefrLevel": "A1",
+          "pronunciation": "/ˈɜːli",
+          "definition": "Before the usual or expected time.",
+          "translations": [
+            "рано",
+            "заранее"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "I woke up early this morning.",
+              "sentenceRu": "Сегодня утром я рано проснулась."
+            },
+            {
+              "sentenceEn": "We arrived early for the meeting.",
+              "sentenceRu": "Мы пришли на встречу заранее."
+            }
+          ]
+        },
+        {
+          "id": "early_adj_01",
+          "partOfSpeech": "ADJECTIVE",
+          "cefrLevel": "A1",
+          "pronunciation": "/ˈɜːli/",
+          "definition": "Happening or done before the usual or expected time.",
+          "translations": [
+            "ранний",
+            "преждевременный"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "We caught an early train.",
+              "sentenceRu": "Мы сели на ранний поезд."
+            },
+            {
+              "sentenceEn": "It's too early to make a decision.",
+              "sentenceRu": "Ещё слишком рано принимать решение."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "usually",
+      "english": "usually",
+      "entryType": "WORD",
+      "meanings": [
+        {
+          "id": "usually_adverb_01",
+          "partOfSpeech": "ADVERB",
+          "cefrLevel": "A2",
+          "pronunciation": "/ˈjuːʒuəli",
+          "definition": "In most situations or on most occasions.",
+          "translations": [
+            "обычно",
+            "как правило"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "I usually study in the evening.",
+              "sentenceRu": "Обычно я занимаюсь вечером."
+            },
+            {
+              "sentenceEn": "She usually walks to work.",
+              "sentenceRu": "Обычно она ходит на работу пешком."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "already",
+      "english": "already",
+      "entryType": "WORD",
+      "meanings": [
+        {
+          "id": "already_adverb_01",
+          "partOfSpeech": "ADVERB",
+          "cefrLevel": "A2",
+          "pronunciation": "/ɔːlˈredi",
+          "definition": "Before now or earlier than expected.",
+          "translations": [
+            "уже"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "I have already finished my homework.",
+              "sentenceRu": "Я уже закончила домашнее задание."
+            },
+            {
+              "sentenceEn": "Is it already midnight?",
+              "sentenceRu": "Уже полночь?"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "still",
+      "english": "still",
+      "entryType": "WORD",
+      "meanings": [
+        {
+          "id": "still_adverb_01",
+          "partOfSpeech": "ADVERB",
+          "cefrLevel": "A2",
+          "pronunciation": "/stɪl",
+          "definition": "Continuing until now or until a particular time.",
+          "translations": [
+            "всё ещё",
+            "по-прежнему"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "Are you still working?",
+              "sentenceRu": "Ты всё ещё работаешь?"
+            },
+            {
+              "sentenceEn": "He still lives in the same city.",
+              "sentenceRu": "Он по-прежнему живёт в том же городе."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "enough",
+      "english": "enough",
+      "entryType": "WORD",
+      "meanings": [
+        {
+          "id": "enough_determiner_01",
+          "partOfSpeech": "DETERMINER",
+          "cefrLevel": "A2",
+          "pronunciation": "/ɪˈnʌf",
+          "definition": "As much or as many as is needed or wanted.",
+          "translations": [
+            "достаточно",
+            "хватит"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "We have enough food for everyone.",
+              "sentenceRu": "У нас достаточно еды для всех."
+            },
+            {
+              "sentenceEn": "I don’t have enough money for a taxi.",
+              "sentenceRu": "У меня недостаточно денег на такси."
+            }
+          ]
+        },
+        {
+          "id": "enough_adv_01",
+          "partOfSpeech": "ADVERB",
+          "cefrLevel": "A2",
+          "pronunciation": "/ɪˈnʌf/",
+          "definition": "To the degree or amount that is necessary or wanted.",
+          "translations": [
+            "достаточно",
+            "в достаточной степени"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "Are you warm enough?",
+              "sentenceRu": "Тебе достаточно тепло?"
+            },
+            {
+              "sentenceEn": "You're not speaking loudly enough.",
+              "sentenceRu": "Ты говоришь недостаточно громко."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "because",
+      "english": "because",
+      "entryType": "WORD",
+      "meanings": [
+        {
+          "id": "because_conjunction_01",
+          "partOfSpeech": "CONJUNCTION",
+          "cefrLevel": "A1",
+          "pronunciation": "/bɪˈkɒz",
+          "definition": "For the reason that; used to explain why something happens.",
+          "translations": [
+            "потому что",
+            "так как"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "I stayed home because I was tired.",
+              "sentenceRu": "Я осталась дома, потому что устала."
+            },
+            {
+              "sentenceEn": "We are late because the bus did not come.",
+              "sentenceRu": "Мы опоздали, потому что автобус не приехал."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "although",
+      "english": "although",
+      "entryType": "WORD",
+      "meanings": [
+        {
+          "id": "although_conjunction_01",
+          "partOfSpeech": "CONJUNCTION",
+          "cefrLevel": "B1",
+          "pronunciation": "/ɔːlˈðəʊ",
+          "definition": "Used to introduce a fact that contrasts with the main statement.",
+          "translations": [
+            "хотя",
+            "несмотря на то что"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "Although it was raining, we went for a walk.",
+              "sentenceRu": "Хотя шёл дождь, мы пошли гулять."
+            },
+            {
+              "sentenceEn": "She enjoyed the course although it was difficult.",
+              "sentenceRu": "Ей понравился курс, хотя он был сложным."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "during",
+      "english": "during",
+      "entryType": "WORD",
+      "meanings": [
+        {
+          "id": "during_preposition_01",
+          "partOfSpeech": "PREPOSITION",
+          "cefrLevel": "A2",
+          "pronunciation": "/ˈdjʊərɪŋ",
+          "definition": "At some point or throughout the period of an event.",
+          "translations": [
+            "во время",
+            "в течение"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "I fell asleep during the film.",
+              "sentenceRu": "Я заснула во время фильма."
+            },
+            {
+              "sentenceEn": "Keep your phone silent during the exam.",
+              "sentenceRu": "Выключите звук телефона на время экзамена."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "between",
+      "english": "between",
+      "entryType": "WORD",
+      "meanings": [
+        {
+          "id": "between_preposition_01",
+          "partOfSpeech": "PREPOSITION",
+          "cefrLevel": "A1",
+          "pronunciation": "/bɪˈtwiːn",
+          "definition": "In or into the space separating two people or things.",
+          "translations": [
+            "между"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "The café is between the bank and the pharmacy.",
+              "sentenceRu": "Кафе находится между банком и аптекой."
+            },
+            {
+              "sentenceEn": "Choose between these two options.",
+              "sentenceRu": "Выбери между этими двумя вариантами."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "without",
+      "english": "without",
+      "entryType": "WORD",
+      "meanings": [
+        {
+          "id": "without_preposition_01",
+          "partOfSpeech": "PREPOSITION",
+          "cefrLevel": "A2",
+          "pronunciation": "/wɪˈðaʊt",
+          "definition": "Not having or not using something.",
+          "translations": [
+            "без"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "I cannot work without my glasses.",
+              "sentenceRu": "Я не могу работать без очков."
+            },
+            {
+              "sentenceEn": "She left without saying goodbye.",
+              "sentenceRu": "Она ушла, не попрощавшись."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "experience",
+      "english": "experience",
+      "entryType": "WORD",
+      "meanings": [
+        {
+          "id": "experience_noun_01",
+          "partOfSpeech": "NOUN",
+          "cefrLevel": "B1",
+          "pronunciation": "/ɪkˈspɪəriəns",
+          "definition": "Knowledge or skill gained through doing or seeing things.",
+          "translations": [
+            "опыт",
+            "практика"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "This job requires previous experience.",
+              "sentenceRu": "Для этой работы требуется предыдущий опыт."
+            },
+            {
+              "sentenceEn": "Studying abroad was an unforgettable experience.",
+              "sentenceRu": "Учёба за границей стала незабываемым опытом."
+            }
+          ]
+        },
+        {
+          "id": "experience_verb_01",
+          "partOfSpeech": "VERB",
+          "cefrLevel": "B1",
+          "pronunciation": "/ɪkˈspɪəriəns/",
+          "definition": "To have an event, feeling, or situation happen to you.",
+          "translations": [
+            "испытывать",
+            "переживать",
+            "сталкиваться с"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "Many students experience stress before exams.",
+              "sentenceRu": "Многие студенты испытывают стресс перед экзаменами."
+            },
+            {
+              "sentenceEn": "The city experienced heavy rain last night.",
+              "sentenceRu": "Прошлой ночью в городе прошёл сильный дождь."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "opportunity",
+      "english": "opportunity",
+      "entryType": "WORD",
+      "meanings": [
+        {
+          "id": "opportunity_noun_01",
+          "partOfSpeech": "NOUN",
+          "cefrLevel": "B1",
+          "pronunciation": "/ˌɒpəˈtjuːnəti",
+          "definition": "A situation or chance that makes it possible to do something.",
+          "translations": [
+            "возможность",
+            "удобный случай"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "This internship is a great opportunity to learn.",
+              "sentenceRu": "Эта стажировка — отличная возможность учиться."
+            },
+            {
+              "sentenceEn": "I did not want to miss the opportunity.",
+              "sentenceRu": "Я не хотела упускать эту возможность."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reason",
+      "english": "reason",
+      "entryType": "WORD",
+      "meanings": [
+        {
+          "id": "reason_noun_01",
+          "partOfSpeech": "NOUN",
+          "cefrLevel": "A2",
+          "pronunciation": "/ˈriːzn",
+          "definition": "A cause or explanation for something that happens or is done.",
+          "translations": [
+            "причина",
+            "основание"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "What is the reason for the delay?",
+              "sentenceRu": "В чём причина задержки?"
+            },
+            {
+              "sentenceEn": "There is no reason to worry.",
+              "sentenceRu": "Нет причин для беспокойства."
+            }
+          ]
+        },
+        {
+          "id": "reason_verb_01",
+          "partOfSpeech": "VERB",
+          "cefrLevel": "C1",
+          "pronunciation": "/ˈriːzn/",
+          "definition": "To think about something in a logical way in order to understand it or make a decision.",
+          "translations": [
+            "рассуждать",
+            "мыслить логически"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "We need to reason carefully before acting.",
+              "sentenceRu": "Нам нужно тщательно всё обдумать, прежде чем действовать."
+            },
+            {
+              "sentenceEn": "She reasoned that it was safer to wait.",
+              "sentenceRu": "Она рассудила, что безопаснее подождать."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "result",
+      "english": "result",
+      "entryType": "WORD",
+      "meanings": [
+        {
+          "id": "result_noun_01",
+          "partOfSpeech": "NOUN",
+          "cefrLevel": "A2",
+          "pronunciation": "/rɪˈzʌlt",
+          "definition": "Something that happens because of an action or situation.",
+          "translations": [
+            "результат",
+            "итог"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "The test results will be ready tomorrow.",
+              "sentenceRu": "Результаты теста будут готовы завтра."
+            },
+            {
+              "sentenceEn": "Hard work often leads to good results.",
+              "sentenceRu": "Упорная работа часто приводит к хорошим результатам."
+            }
+          ]
+        },
+        {
+          "id": "result_verb_01",
+          "partOfSpeech": "VERB",
+          "cefrLevel": "B1",
+          "pronunciation": "/rɪˈzʌlt/",
+          "definition": "To happen because of something; to have a particular outcome.",
+          "translations": [
+            "приводить к",
+            "быть результатом"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "The delay resulted from bad weather.",
+              "sentenceRu": "Задержка произошла из-за плохой погоды."
+            },
+            {
+              "sentenceEn": "The changes resulted in better service.",
+              "sentenceRu": "Изменения привели к улучшению обслуживания."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "change",
+      "english": "change",
+      "entryType": "WORD",
+      "meanings": [
+        {
+          "id": "change_noun_01",
+          "partOfSpeech": "NOUN",
+          "cefrLevel": "A2",
+          "pronunciation": "/tʃeɪndʒ",
+          "definition": "The act or process of becoming different.",
+          "translations": [
+            "изменение",
+            "перемена"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "We need a change of plan.",
+              "sentenceRu": "Нам нужно изменить план."
+            },
+            {
+              "sentenceEn": "Moving to a new city was a big change.",
+              "sentenceRu": "Переезд в новый город стал большим изменением."
+            }
+          ]
+        },
+        {
+          "id": "change_verb_01",
+          "partOfSpeech": "VERB",
+          "cefrLevel": "A1",
+          "pronunciation": "/tʃeɪndʒ/",
+          "definition": "To become different or make someone or something different.",
+          "translations": [
+            "менять",
+            "изменять",
+            "меняться"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "The weather can change quickly here.",
+              "sentenceRu": "Здесь погода может быстро меняться."
+            },
+            {
+              "sentenceEn": "I need to change my password.",
+              "sentenceRu": "Мне нужно сменить пароль."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "decision",
+      "english": "decision",
+      "entryType": "WORD",
+      "meanings": [
+        {
+          "id": "decision_noun_01",
+          "partOfSpeech": "NOUN",
+          "cefrLevel": "B1",
+          "pronunciation": "/dɪˈsɪʒn",
+          "definition": "A choice made after thinking about different possibilities; the act or authority of choosing.",
+          "translations": [
+            "решение",
+            "выбор",
+            "право принимать решение"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "It was a difficult decision to make.",
+              "sentenceRu": "Это было трудное решение."
+            },
+            {
+              "sentenceEn": "Have you made a decision yet?",
+              "sentenceRu": "Ты уже принял решение?"
+            },
+            {
+              "sentenceEn": "The final decision is yours.",
+              "sentenceRu": "Окончательное решение за тобой."
+            },
+            {
+              "sentenceEn": "She has responsibility for important decisions.",
+              "sentenceRu": "Она отвечает за принятие важных решений."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "improve",
+      "english": "improve",
+      "entryType": "WORD",
+      "meanings": [
+        {
+          "id": "improve_verb_01",
+          "partOfSpeech": "VERB",
+          "cefrLevel": "A2",
+          "pronunciation": "/ɪmˈpruːv",
+          "definition": "To become better or make something better.",
+          "translations": [
+            "улучшать",
+            "улучшаться",
+            "совершенствовать"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "I want to improve my speaking skills.",
+              "sentenceRu": "Я хочу улучшить навыки разговорной речи."
+            },
+            {
+              "sentenceEn": "The situation has improved since last week.",
+              "sentenceRu": "Ситуация улучшилась по сравнению с прошлой неделей."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "learn",
+      "english": "learn",
+      "entryType": "WORD",
+      "meanings": [
+        {
+          "id": "learn_verb_01",
+          "partOfSpeech": "VERB",
+          "cefrLevel": "A1",
+          "pronunciation": "/lɜːn",
+          "definition": "To gain knowledge or skill through study, practice, or experience.",
+          "translations": [
+            "учить",
+            "изучать",
+            "узнавать"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "I am learning English at university.",
+              "sentenceRu": "Я изучаю английский в университете."
+            },
+            {
+              "sentenceEn": "Children learn quickly through play.",
+              "sentenceRu": "Дети быстро учатся через игру."
+            }
+          ]
+        },
+        {
+          "id": "learn_verb_02",
+          "partOfSpeech": "VERB",
+          "cefrLevel": "A2",
+          "pronunciation": "/lɜːn/",
+          "definition": "To find out information or become aware of something.",
+          "translations": [
+            "узнавать",
+            "выяснять"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "I was sorry to learn about your accident.",
+              "sentenceRu": "Мне было жаль узнать о твоём несчастном случае."
+            },
+            {
+              "sentenceEn": "We learned that the flight had been cancelled.",
+              "sentenceRu": "Мы узнали, что рейс отменили."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "remember",
+      "english": "remember",
+      "entryType": "WORD",
+      "meanings": [
+        {
+          "id": "remember_verb_01",
+          "partOfSpeech": "VERB",
+          "cefrLevel": "A2",
+          "pronunciation": "/rɪˈmembə",
+          "definition": "To keep information in your mind or bring it back into your memory.",
+          "translations": [
+            "помнить",
+            "вспоминать"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "I cannot remember his name.",
+              "sentenceRu": "Я не могу вспомнить его имя."
+            },
+            {
+              "sentenceEn": "Remember to lock the door.",
+              "sentenceRu": "Не забудь запереть дверь."
+            }
+          ]
+        },
+        {
+          "id": "remember_verb_02",
+          "partOfSpeech": "VERB",
+          "cefrLevel": "B1",
+          "pronunciation": "/rɪˈmembə/",
+          "definition": "To keep someone or something in your mind because they are important or memorable.",
+          "translations": [
+            "помнить",
+            "не забывать"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "I'll always remember our first trip.",
+              "sentenceRu": "Я всегда буду помнить нашу первую поездку."
+            },
+            {
+              "sentenceEn": "She is remembered for her kindness.",
+              "sentenceRu": "Её помнят за доброту."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "forget",
+      "english": "forget",
+      "entryType": "WORD",
+      "meanings": [
+        {
+          "id": "forget_verb_01",
+          "partOfSpeech": "VERB",
+          "cefrLevel": "A2",
+          "pronunciation": "/fəˈɡet",
+          "definition": "To fail to remember something or someone.",
+          "translations": [
+            "забывать",
+            "забыть"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "Do not forget your passport.",
+              "sentenceRu": "Не забудь паспорт."
+            },
+            {
+              "sentenceEn": "I forgot where I put my keys.",
+              "sentenceRu": "Я забыла, куда положила ключи."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "explain",
+      "english": "explain",
+      "entryType": "WORD",
+      "meanings": [
+        {
+          "id": "explain_verb_01",
+          "partOfSpeech": "VERB",
+          "cefrLevel": "A2",
+          "pronunciation": "/ɪkˈspleɪn",
+          "definition": "To make something clear by describing it or giving details.",
+          "translations": [
+            "объяснять",
+            "разъяснять"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "Could you explain this rule again?",
+              "sentenceRu": "Не мог бы ты ещё раз объяснить это правило?"
+            },
+            {
+              "sentenceEn": "He explained how the system works.",
+              "sentenceRu": "Он объяснил, как работает система."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suggest",
+      "english": "suggest",
+      "entryType": "WORD",
+      "meanings": [
+        {
+          "id": "suggest_verb_01",
+          "partOfSpeech": "VERB",
+          "cefrLevel": "B1",
+          "pronunciation": "/səˈdʒest",
+          "definition": "To mention an idea or plan for someone to consider.",
+          "translations": [
+            "предлагать",
+            "советовать"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "Can you suggest a good book?",
+              "sentenceRu": "Можешь посоветовать хорошую книгу?"
+            },
+            {
+              "sentenceEn": "I suggest taking a short break.",
+              "sentenceRu": "Я предлагаю сделать небольшой перерыв."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "manage",
+      "english": "manage",
+      "entryType": "WORD",
+      "meanings": [
+        {
+          "id": "manage_verb_01",
+          "partOfSpeech": "VERB",
+          "cefrLevel": "B1",
+          "pronunciation": "/ˈmænɪdʒ",
+          "definition": "To succeed in doing something, especially when it is difficult.",
+          "translations": [
+            "суметь",
+            "справиться",
+            "управлять"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "We managed to catch the last train.",
+              "sentenceRu": "Нам удалось успеть на последний поезд."
+            },
+            {
+              "sentenceEn": "She manages a small team.",
+              "sentenceRu": "Она руководит небольшой командой."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "avoid",
+      "english": "avoid",
+      "entryType": "WORD",
+      "meanings": [
+        {
+          "id": "avoid_verb_01",
+          "partOfSpeech": "VERB",
+          "cefrLevel": "B1",
+          "pronunciation": "/əˈvɔɪd",
+          "definition": "To stay away from someone or something, or prevent something.",
+          "translations": [
+            "избегать",
+            "предотвращать"
+          ],
+          "examples": [
+            {
+              "sentenceEn": "Try to avoid making the same mistake.",
+              "sentenceRu": "Постарайся не повторять ту же ошибку."
+            },
+            {
+              "sentenceEn": "We left early to avoid traffic.",
+              "sentenceRu": "Мы выехали рано, чтобы избежать пробок."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "reviewNotes": {
+    "reviewScope": "Lexical sense overlap, duplicate meanings, definitions, translations, examples, and internal consistency.",
+    "changes": [
+      "Merged overlapping BE, HAVE, GO, NEED, AVAILABLE, SURE, READY, and DECISION senses.",
+      "Separated WAY into method and physical route/direction.",
+      "Moved the acquaintance example for KNOW to its appropriate meaning.",
+      "Retained genuinely distinct parts of speech and clearly different uses."
+    ],
+    "caution": "This is an editorial review, not a fully corpus-verified dictionary. CEFR levels and IPA should receive a final specialist/proofreading pass before public release."
+  }
+}

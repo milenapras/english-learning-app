@@ -49,6 +49,7 @@ export class StudySessionsService {
         meaning: {
           ownerId: null,
           deletedAt: null,
+          isPublished: true,
           word: {
             source: "CATALOG",
           },
@@ -78,6 +79,7 @@ export class StudySessionsService {
         id: { in: selectedMeaningIds },
         ownerId: null,
         deletedAt: null,
+        isPublished: true,
         word: {
           source: "CATALOG",
         },
@@ -153,6 +155,8 @@ export class StudySessionsService {
         where: {
           meaning: {
             ownerId: null,
+            deletedAt: null,
+            isPublished: true,
             word: {
               source: "CATALOG",
             },
@@ -380,6 +384,7 @@ export class StudySessionsService {
           removedAt: null,
           meaning: {
             deletedAt: null,
+            isPublished: true,
           },
         },
       }),
@@ -390,6 +395,7 @@ export class StudySessionsService {
           removedAt: null,
           meaning: {
             deletedAt: null,
+            isPublished: true,
             userProgress: {
               some: {
                 userId,
@@ -406,6 +412,7 @@ export class StudySessionsService {
           removedAt: null,
           meaning: {
             deletedAt: null,
+            isPublished: true,
             userProgress: {
               some: {
                 userId,

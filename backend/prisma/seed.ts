@@ -125,146 +125,111 @@ const words = [
   },
 ] as const;
 
+
 const systemCollections = [
   {
     name: 'Everyday English',
-    description: 'Useful English words for everyday life.',
+    description: 'Essential English vocabulary for everyday communication and daily life.',
     words: [
-      {
-        english: 'apple',
-        definition: 'A round fruit with red, green, or yellow skin.',
-      },
-      {
-        english: 'beautiful',
-        definition: 'Very attractive or pleasing to look at.',
-      },
-      {
-        english: 'get',
-        definition: 'To receive or obtain something.',
-      },
+      'already',
+      'although',
+      'available',
+      'avoid',
+      'be',
+      'because',
+      'change',
+      'come',
+      'different',
+      'do',
+      'enough',
+      'get',
+      'give',
+      'go',
+      'have',
+      'important',
+      'know',
+      'make',
+      'need',
+      'people',
+      'place',
+      'possible',
+      'still',
+      'sure',
+      'take',
+      'thing',
+      'think',
+      'time',
+      'use',
+      'usually',
+      'want',
+      'way',
+      'without',
+      'work',
     ],
   },
   {
     name: 'Travel & Journey',
-    description: 'English vocabulary for travelling and exploring new places.',
+    description: 'Useful vocabulary for travelling, transportation and exploring new places.',
     words: [
-      {
-        english: 'journey',
-        definition: 'The act of travelling from one place to another.',
-      },
-      {
-        english: 'get',
-        definition: 'To arrive at a place.',
-      },
-      {
-        english: 'opportunity',
-        definition: 'A situation that makes it possible to do something.',
-      },
+      'already',
+      'between',
+      'come',
+      'during',
+      'early',
+      'enough',
+      'experience',
+      'get',
+      'go',
+      'know',
+      'opportunity',
+      'people',
+      'place',
+      'possible',
+      'reason',
+      'result',
+      'still',
+      'take',
+      'time',
+      'way',
+      'without',
     ],
   },
   {
     name: 'Learning & Success',
-    description: 'Words about learning, personal growth and achievements.',
+    description: 'Vocabulary for education, personal development, work and achieving goals.',
     words: [
-      {
-        english: 'learn',
-        definition: 'To gain knowledge or skill through study or experience.',
-      },
-      {
-        english: 'improve',
-        definition: 'To become better or make something better.',
-      },
-      {
-        english: 'confident',
-        definition: 'Feeling sure about your abilities or yourself.',
-      },
-      {
-        english: 'achieve',
-        definition: 'To succeed in doing or getting something.',
-      },
-      {
-        english: 'opportunity',
-        definition: 'A situation that makes it possible to do something.',
-      },
+      'although',
+      'available',
+      'avoid',
+      'change',
+      'decision',
+      'different',
+      'enough',
+      'experience',
+      'explain',
+      'forget',
+      'important',
+      'improve',
+      'learn',
+      'manage',
+      'need',
+      'opportunity',
+      'possible',
+      'ready',
+      'reason',
+      'remember',
+      'result',
+      'suggest',
+      'think',
+      'want',
+      'work',
     ],
   },
 ] as const;
 
+
 async function main() {
   let meaningsProcessed = 0;
-
-  for (const item of words) {
-    await prisma.$transaction(async (tx) => {
-      let word = await tx.word.findFirst({
-        where: {
-          english: item.english,
-          source: 'CATALOG',
-          ownerId: null,
-        },
-      });
-
-      if (!word) {
-        word = await tx.word.create({
-          data: {
-            english: item.english,
-            source: 'CATALOG',
-            ownerId: null,
-          },
-        });
-      }
-
-      for (const meaningData of item.meanings) {
-        const existingMeaning = await tx.wordMeaning.findFirst({
-          where: {
-            wordId: word.id,
-            ownerId: null,
-            partOfSpeech: meaningData.partOfSpeech,
-            definition: meaningData.definition,
-            deletedAt: null,
-          },
-        });
-
-        const meaning = existingMeaning
-          ? await tx.wordMeaning.update({
-              where: { id: existingMeaning.id },
-              data: {
-                cefrLevel: meaningData.cefrLevel,
-              },
-            })
-          : await tx.wordMeaning.create({
-              data: {
-                wordId: word.id,
-                ownerId: null,
-                partOfSpeech: meaningData.partOfSpeech,
-                cefrLevel: meaningData.cefrLevel,
-                definition: meaningData.definition,
-              },
-            });
-
-        for (const [index, translationRu] of meaningData.translations.entries()) {
-          await tx.wordTranslation.upsert({
-            where: {
-              meaningId_translationRu: {
-                meaningId: meaning.id,
-                translationRu,
-              },
-            },
-            update: {
-              isPreferred: index === 0,
-            },
-            create: {
-              meaningId: meaning.id,
-              translationRu,
-              isPreferred: index === 0,
-            },
-          });
-        }
-
-        meaningsProcessed++;
-      }
-    });
-  }
-
   let collectionsProcessed = 0;
   let collectionWordsProcessed = 0;
 
@@ -313,36 +278,45 @@ async function main() {
           ? Math.max(...existingLinks.map((link) => link.sortOrder)) + 1
           : 0;
 
-      for (const item of collectionData.words) {
-        const word = await tx.word.findFirst({
-          where: {
-            english: item.english,
-            source: 'CATALOG',
-            ownerId: null,
+      
+    for (const english of collectionData.words) {
+      const word = await tx.word.findFirst({
+        where: {
+          english,
+          source: 'CATALOG',
+          ownerId: null,
+        },
+      });
+
+      if (!word) {
+        throw new Error(`Catalog word "${english}" not found.`);
+      }
+
+      const meanings = await tx.wordMeaning.findMany({
+        where: {
+          wordId: word.id,
+          ownerId: null,
+          isPublished: true,
+          deletedAt: null,
+          translations: {
+            some: {},
           },
-        });
+        },
+        select: {
+          id: true,
+        },
+        orderBy: {
+          id: 'asc',
+        },
+      });
 
-        if (!word) {
-          throw new Error(
-            `Catalog word "${item.english}" not found.`,
-          );
-        }
+      if (meanings.length === 0) {
+        throw new Error(
+          `No published meanings with translations found for "${english}".`,
+        );
+      }
 
-        const meaning = await tx.wordMeaning.findFirst({
-          where: {
-            wordId: word.id,
-            ownerId: null,
-            definition: item.definition,
-            deletedAt: null,
-          },
-        });
-
-        if (!meaning) {
-          throw new Error(
-            `Meaning "${item.definition}" for "${item.english}" not found.`,
-          );
-        }
-
+      for (const meaning of meanings) {
         if (existingMeaningIds.has(meaning.id)) {
           continue;
         }
@@ -359,6 +333,8 @@ async function main() {
         nextSortOrder++;
         collectionWordsProcessed++;
       }
+    }
+
 
       collectionsProcessed++;
     });
