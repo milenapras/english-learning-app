@@ -786,8 +786,8 @@ class _WordsScreenState extends State<WordsScreen> {
 
     return InkWell(
       borderRadius: BorderRadius.circular(12),
-      onTap: () {
-        Navigator.push(
+      onTap: () async {
+        await Navigator.push(
           context,
           MaterialPageRoute(
             builder: (context) => WordDetailScreen(
@@ -795,6 +795,10 @@ class _WordsScreenState extends State<WordsScreen> {
             ),
           ),
         );
+
+        if (!mounted) return;
+
+        await _loadStudyWords();
       },
       child: Container(
         margin: const EdgeInsets.only(top: 6),
