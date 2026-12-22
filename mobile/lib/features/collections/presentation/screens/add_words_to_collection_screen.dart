@@ -1,3 +1,5 @@
+
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -24,35 +26,97 @@ class _AddWordsToCollectionScreenState
     extends State<AddWordsToCollectionScreen> {
   final ApiService _apiService = ApiService();
   final CollectionService _collectionService = CollectionService();
+
   final TextEditingController _searchController =
       TextEditingController();
+
+  final ScrollController _scrollController = ScrollController();
+
+  Timer? _searchDebounce;
 
   List<Map<String, dynamic>> _catalogMeanings = [];
   List<Map<String, dynamic>> _studyMeanings = [];
 
-  Set<String> _addedMeaningIds = {};
+  final Set<String> _addedMeaningIds = {};
   final Set<String> _addingMeaningIds = {};
 
   String _searchQuery = '';
   String _selectedSource = 'catalog';
 
-  bool _isLoading = true;
+  String? _accessToken;
   String? _errorMessage;
 
-  // Получаем список значений текущей вкладки.
+  bool _isLoading = true;
+
+  final Map<String, int> _pages = {
+    'catalog': 1,
+    'study': 1,
+  };
+
+  final Map<String, int> _totalPages = {
+    'catalog': 1,
+    'study': 1,
+  };
+
+  final Map<String, int> _totalItems = {
+    'catalog': 0,
+    'study': 0,
+  };
+
+  final Map<String, bool> _isSourceLoading = {
+    'catalog': false,
+    'study': false,
+  };
+
+  final Map<String, bool> _isInitialized = {
+    'catalog': false,
+    'study': false,
+  };
+
+  final Map<String, String?> _sourceErrors = {
+    'catalog': null,
+    'study': null,
+  };
+
+  // Версия запроса защищает от устаревших ответов сервера.
+  final Map<String, int> _requestVersions = {
+    'catalog': 0,
+    'study': 0,
+  };
+
   List<Map<String, dynamic>> get _currentMeanings {
     return _selectedSource == 'catalog'
         ? _catalogMeanings
         : _studyMeanings;
   }
 
+  int get _currentTotal {
+    return _totalItems[_selectedSource] ?? 0;
+  }
+
+  bool get _hasMore {
+    return (_pages[_selectedSource] ?? 1) <
+        (_totalPages[_selectedSource] ?? 1);
+  }
+
+  bool get _isCurrentSourceLoading {
+    return _isSourceLoading[_selectedSource] ?? false;
+  }
+
+  String? get _currentSourceError {
+    return _sourceErrors[_selectedSource];
+  }
+
   @override
   void initState() {
     super.initState();
+
+    _scrollController.addListener(_onScroll);
+
     _loadData();
   }
 
-  // Загружаем каталог, личный список и значения подборки.
+  // Первоначальная загрузка данных.
   Future<void> _loadData() async {
     setState(() {
       _isLoading = true;
@@ -60,60 +124,14 @@ class _AddWordsToCollectionScreenState
     });
 
     try {
-      // Загружаем общий каталог.
-      final wordsResponse = await _apiService.get('/words');
-
-      if (wordsResponse.statusCode != 200) {
-        throw Exception('Не удалось загрузить каталог слов');
-      }
-
-      final wordsData = jsonDecode(wordsResponse.body);
-      final words = wordsData['data'] as List? ?? [];
-
-      final catalogMeanings = words
-          .map((item) => Map<String, dynamic>.from(item as Map))
-          .toList();
-
-      // Загружаем личный список пользователя.
       final accessToken = await AuthStorage.getAccessToken();
 
       if (accessToken == null) {
         throw Exception('Необходимо авторизоваться');
       }
 
-      final studyResponse = await _apiService.get(
-        '/study-words?page=1&limit=100',
-        accessToken: accessToken,
-      );
+      _accessToken = accessToken;
 
-      if (studyResponse.statusCode != 200) {
-        throw Exception('Не удалось загрузить личный список');
-      }
-
-      final studyData = jsonDecode(studyResponse.body);
-      final studyWords = studyData['data'] as List? ?? [];
-
-      // Извлекаем значение из каждого элемента личного списка.
-      final studyMeanings = <Map<String, dynamic>>[];
-
-      for (final item in studyWords) {
-        if (item is! Map) continue;
-
-        final rawMeaning = item['meaning'];
-
-        if (rawMeaning is! Map) continue;
-
-        final meaning = Map<String, dynamic>.from(rawMeaning);
-
-        // На случай, если ID отсутствует во вложенном объекте.
-        meaning['id'] ??= item['meaningId'];
-
-        if (meaning['id'] != null) {
-          studyMeanings.add(meaning);
-        }
-      }
-
-      // Загружаем значения, которые уже находятся в подборке.
       final collection = await _collectionService.getCollection(
         widget.collectionId,
       );
@@ -128,11 +146,15 @@ class _AddWordsToCollectionScreenState
       if (!mounted) return;
 
       setState(() {
-        _catalogMeanings = catalogMeanings;
-        _studyMeanings = studyMeanings;
-        _addedMeaningIds = addedIds;
-        _isLoading = false;
+        _addedMeaningIds.addAll(addedIds);
       });
+
+      // Первые страницы каталога и личного списка загружаются
+      // независимо друг от друга.
+      await Future.wait([
+        _fetchPage('catalog', reset: true),
+        _fetchPage('study', reset: true),
+      ]);
     } catch (error) {
       if (!mounted) return;
 
@@ -140,12 +162,226 @@ class _AddWordsToCollectionScreenState
         _errorMessage = error
             .toString()
             .replaceFirst('Exception: ', '');
-        _isLoading = false;
       });
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
     }
   }
 
-  // Добавляем одно значение в подборку.
+  // Загрузка одной страницы выбранного источника.
+  Future<void> _fetchPage(
+    String source, {
+    bool reset = false,
+  }) async {
+    if (_isSourceLoading[source] == true) return;
+
+    if (!reset &&
+        (_pages[source] ?? 1) >= (_totalPages[source] ?? 1)) {
+      return;
+    }
+
+    final requestVersion = reset
+        ? (_requestVersions[source] ?? 0) + 1
+        : (_requestVersions[source] ?? 0);
+
+    if (reset) {
+      _requestVersions[source] = requestVersion;
+    }
+
+    final page = reset ? 1 : (_pages[source] ?? 1) + 1;
+
+    setState(() {
+      _isSourceLoading[source] = true;
+      _sourceErrors[source] = null;
+
+      if (reset) {
+        _setSourceMeanings(source, []);
+        _pages[source] = 1;
+        _totalPages[source] = 1;
+        _totalItems[source] = 0;
+        _isInitialized[source] = false;
+      }
+    });
+
+    try {
+      final encodedSearch = Uri.encodeQueryComponent(
+        _searchQuery.trim(),
+      );
+
+      final searchParameter = encodedSearch.isEmpty
+          ? ''
+          : '&search=$encodedSearch';
+
+      final endpoint = source == 'catalog'
+          ? '/words?page=$page&limit=20$searchParameter'
+          : '/study-words?page=$page&limit=20$searchParameter';
+
+      final response = source == 'catalog'
+          ? await _apiService.get(endpoint)
+          : await _apiService.get(
+              endpoint,
+              accessToken: _accessToken!,
+            );
+
+      if (response.statusCode != 200) {
+        throw Exception(
+          source == 'catalog'
+              ? 'Не удалось загрузить каталог слов'
+              : 'Не удалось загрузить личный список',
+        );
+      }
+
+      final responseData = jsonDecode(response.body);
+
+      final rawItems = responseData['data'] as List? ?? [];
+      final pagination =
+          responseData['pagination'] as Map? ?? {};
+
+      final total = pagination['total'] as num? ?? 0;
+      final totalPages = pagination['totalPages'] as num? ?? 1;
+
+      final meanings = <Map<String, dynamic>>[];
+
+      for (final item in rawItems) {
+        if (item is! Map) continue;
+
+        if (source == 'catalog') {
+          meanings.add(Map<String, dynamic>.from(item));
+        } else {
+          // В личном списке значение находится внутри meaning.
+          final rawMeaning = item['meaning'];
+
+          if (rawMeaning is! Map) continue;
+
+          final meaning = Map<String, dynamic>.from(rawMeaning);
+
+          meaning['id'] ??= item['meaningId'];
+
+          if (meaning['id'] != null) {
+            meanings.add(meaning);
+          }
+        }
+      }
+
+      if (!mounted ||
+          _requestVersions[source] != requestVersion) {
+        return;
+      }
+
+      setState(() {
+        final currentItems = reset
+            ? <Map<String, dynamic>>[]
+            : List<Map<String, dynamic>>.from(
+                _getSourceMeanings(source),
+              );
+
+        // Не добавляем повторно уже загруженные значения.
+        final existingIds = currentItems
+            .map((item) => item['id'].toString())
+            .toSet();
+
+        for (final meaning in meanings) {
+          final id = meaning['id']?.toString();
+
+          if (id != null && existingIds.add(id)) {
+            currentItems.add(meaning);
+          }
+        }
+
+        _setSourceMeanings(source, currentItems);
+
+        _pages[source] = page;
+        _totalPages[source] = totalPages.toInt();
+        _totalItems[source] = total.toInt();
+
+        _isInitialized[source] = true;
+      });
+    } catch (error) {
+      if (!mounted ||
+          _requestVersions[source] != requestVersion) {
+        return;
+      }
+
+      setState(() {
+        _sourceErrors[source] = error
+            .toString()
+            .replaceFirst('Exception: ', '');
+      });
+    } finally {
+      if (mounted &&
+          _requestVersions[source] == requestVersion) {
+        setState(() {
+          _isSourceLoading[source] = false;
+        });
+      }
+    }
+  }
+
+  List<Map<String, dynamic>> _getSourceMeanings(String source) {
+    return source == 'catalog'
+        ? _catalogMeanings
+        : _studyMeanings;
+  }
+
+  void _setSourceMeanings(
+    String source,
+    List<Map<String, dynamic>> meanings,
+  ) {
+    if (source == 'catalog') {
+      _catalogMeanings = meanings;
+    } else {
+      _studyMeanings = meanings;
+    }
+  }
+
+  // Поиск с задержкой после последнего введённого символа.
+  void _onSearchChanged(String value) {
+    setState(() {
+      _searchQuery = value;
+    });
+
+    _searchDebounce?.cancel();
+
+    _searchDebounce = Timer(
+      const Duration(milliseconds: 350),
+      () {
+        if (!mounted) return;
+
+        _fetchPage(_selectedSource, reset: true);
+      },
+    );
+  }
+
+  // Очистка поиска.
+  void _clearSearch() {
+    _searchDebounce?.cancel();
+    _searchController.clear();
+
+    setState(() {
+      _searchQuery = '';
+    });
+
+    _fetchPage(_selectedSource, reset: true);
+  }
+
+  // Проверяем, приблизился ли пользователь к концу списка.
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+
+    final position = _scrollController.position;
+
+    if (position.maxScrollExtent - position.pixels < 300) {
+      if (!_isCurrentSourceLoading && _hasMore) {
+        _fetchPage(_selectedSource);
+      }
+    }
+  }
+
+  // Добавление значения в подборку.
   Future<void> _addMeaning(
     Map<String, dynamic> meaning,
   ) async {
@@ -198,35 +434,17 @@ class _AddWordsToCollectionScreenState
     }
   }
 
-  // Фильтруем значения по английскому слову и переводу.
-  List<Map<String, dynamic>> get _filteredMeanings {
-    final query = _searchQuery.trim().toLowerCase();
-
-    if (query.isEmpty) return _currentMeanings;
-
-    return _currentMeanings.where((meaning) {
-      final word = meaning['word'] as Map? ?? {};
-
-      final english =
-          word['english']?.toString().toLowerCase() ?? '';
-
-      final translations = meaning['translations'] as List? ?? [];
-
-      final translationMatches = translations.any((translation) {
-        final russian =
-            translation['translationRu']?.toString().toLowerCase() ?? '';
-
-        return russian.contains(query);
-      });
-
-      return english.contains(query) || translationMatches;
-    }).toList();
-  }
-
   @override
   void dispose() {
+    _searchDebounce?.cancel();
+
+    _scrollController
+      ..removeListener(_onScroll)
+      ..dispose();
+
     _searchController.dispose();
     _apiService.close();
+
     super.dispose();
   }
 
@@ -289,7 +507,7 @@ class _AddWordsToCollectionScreenState
       );
     }
 
-    final filteredMeanings = _filteredMeanings;
+    final meanings = _currentMeanings;
 
     return Column(
       children: [
@@ -320,23 +538,14 @@ class _AddWordsToCollectionScreenState
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
           child: TextField(
             controller: _searchController,
-            onChanged: (value) {
-              setState(() {
-                _searchQuery = value;
-              });
-            },
+            onChanged: _onSearchChanged,
             decoration: InputDecoration(
               hintText: 'Поиск по словам и переводам',
               prefixIcon: const Icon(Icons.search),
               suffixIcon: _searchQuery.isNotEmpty
                   ? IconButton(
                       icon: const Icon(Icons.close),
-                      onPressed: () {
-                        _searchController.clear();
-                        setState(() {
-                          _searchQuery = '';
-                        });
-                      },
+                      onPressed: _clearSearch,
                     )
                   : null,
               filled: true,
@@ -370,7 +579,7 @@ class _AddWordsToCollectionScreenState
             children: [
               Expanded(
                 child: Text(
-                  'Найдено значений: ${filteredMeanings.length}',
+                  'Найдено значений: $_currentTotal',
                   style: const TextStyle(
                     fontSize: 14,
                     color: Colors.black54,
@@ -393,31 +602,108 @@ class _AddWordsToCollectionScreenState
 
         // Список значений.
         Expanded(
-          child: filteredMeanings.isEmpty
-              ? Center(
-                  child: Text(
-                    _searchQuery.isNotEmpty
-                        ? 'Значения не найдены'
-                        : _selectedSource == 'catalog'
-                            ? 'В каталоге пока нет значений'
-                            : 'В личном списке пока нет слов',
-                    style: const TextStyle(
-                      color: Colors.black54,
-                      fontSize: 16,
-                    ),
-                  ),
-                )
-              : ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-                  itemCount: filteredMeanings.length,
-                  itemBuilder: (context, index) {
-                    return _buildMeaningCard(
-                      filteredMeanings[index],
-                    );
-                  },
-                ),
+          child: _buildMeaningsList(meanings),
         ),
       ],
+    );
+  }
+
+  Widget _buildMeaningsList(
+    List<Map<String, dynamic>> meanings,
+  ) {
+    if (meanings.isEmpty) {
+      if (_isCurrentSourceLoading) {
+        return const Center(
+          child: CircularProgressIndicator(
+            color: Color(0xFF39836F),
+          ),
+        );
+      }
+
+      if (_currentSourceError != null) {
+        return Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  _currentSourceError!,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Colors.black54,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                ElevatedButton(
+                  onPressed: () {
+                    _fetchPage(_selectedSource, reset: true);
+                  },
+                  child: const Text('Повторить'),
+                ),
+              ],
+            ),
+          ),
+        );
+      }
+
+      return Center(
+        child: Text(
+          _searchQuery.isNotEmpty
+              ? 'Значения не найдены'
+              : _selectedSource == 'catalog'
+                  ? 'В каталоге пока нет значений'
+                  : 'В личном списке пока нет слов',
+          style: const TextStyle(
+            color: Colors.black54,
+            fontSize: 16,
+          ),
+        ),
+      );
+    }
+
+    return ListView.builder(
+      controller: _scrollController,
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+      itemCount: meanings.length +
+          (_hasMore || _currentSourceError != null ? 1 : 0),
+      itemBuilder: (context, index) {
+        if (index == meanings.length) {
+          if (_currentSourceError != null) {
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Column(
+                children: [
+                  Text(
+                    _currentSourceError!,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.black54,
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () {
+                      _fetchPage(_selectedSource);
+                    },
+                    child: const Text('Повторить загрузку'),
+                  ),
+                ],
+              ),
+            );
+          }
+
+          return const Padding(
+            padding: EdgeInsets.symmetric(vertical: 20),
+            child: Center(
+              child: CircularProgressIndicator(
+                color: Color(0xFF39836F),
+              ),
+            ),
+          );
+        }
+
+        return _buildMeaningCard(meanings[index]);
+      },
     );
   }
 
@@ -436,9 +722,17 @@ class _AddWordsToCollectionScreenState
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
         onTap: () {
+          if (_selectedSource == source) return;
+
+          _searchDebounce?.cancel();
+
           setState(() {
             _selectedSource = source;
           });
+
+          if (_isInitialized[source] != true) {
+            _fetchPage(source, reset: true);
+          }
         },
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 14),
